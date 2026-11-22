@@ -33,40 +33,67 @@
     };
   }
 
-  function story(snapshot) {
-    if(snapshot.availableRewards) {
-      if(snapshot.totalStamps === 5) return 'Five rolls down. Your next C-41 is on us.';
-      return `${snapshot.totalStamps} rolls stamped. A C-41 reward is ready for you.`;
-    }
-    const current = snapshot.currentCard.stamps;
-    if(!snapshot.totalStamps) return 'Your first roll starts here.';
-    if(!current) return 'New card, same good habit. Keep rolling.';
-    const until = (current < 5 ? 5 : 10) - current;
-    return `${current} on this card. ${until} more ${until === 1 ? 'roll' : 'rolls'} to the next reward.`;
-  }
-
-  function ticket(reward) {
+  const rewardKey = reward => `${reward.cardNumber}:${reward.atStamp}`;
+  function ticket(reward, enlarged = false, stale = false) {
     const article = node('article', `rc-ticket is-${reward.status}`);
     const copy = node('div', 'rc-ticket-copy');
-    copy.append(node('p','rc-ticket-source',`CARD ${pad(reward.cardNumber)} / STAMP ${String(reward.atStamp).padStart(2,'0')}`));
-    copy.append(node('h3','', 'FREE C-41 DEVELOP + SCAN'));
-    const detail = node('p','rc-ticket-detail','One roll, on us.');
-    copy.append(detail);
-    if(reward.status === 'ready' && reward.expiresAt) copy.append(node('p','rc-ticket-date',`Valid until ${date(reward.expiresAt)}`));
-    else if(reward.status === 'expired' && reward.expiresAt) copy.append(node('p','rc-ticket-date',`Expired ${date(reward.expiresAt)}`));
-    else if(reward.status === 'used' && reward.usedAt) copy.append(node('p','rc-ticket-date',`Used ${date(reward.usedAt)}`));
-    else if(reward.status === 'verify') copy.append(node('p','rc-ticket-date','Ask staff to check the paper stamp date.'));
-    const status = node('span','rc-ticket-status',reward.status === 'ready' ? 'READY' : reward.status === 'verify' ? 'CHECK DATE' : reward.status.toUpperCase());
-    article.append(copy,status);
+    const stamp = String(reward.atStamp).padStart(2,'0');
+    const heading = node('div','rc-ticket-heading');
+    heading.append(node('span','rc-ticket-tag','\u2702 COUPON'),node('span','rc-ticket-source',`CARD ${pad(reward.cardNumber)} / STAMP ${stamp}`));
+    const title = node('h3','','FREE C-41');
+    title.append(node('span','','DEVELOP + SCAN'));
+    const meta = node('dl','rc-ticket-meta');
+    const field = (label,value) => {
+      const group = node('div'), detail = node('dd','',value);
+      group.append(node('dt','',label),detail);meta.append(group);return detail;
+    };
+    if(reward.status === 'ready' && reward.expiresAt) {
+      field('VALID UNTIL',date(reward.expiresAt).toUpperCase());
+      const days = Math.max(0, Math.ceil((new Date(reward.expiresAt).getTime()-Date.now())/86400000));
+      const rail = node('span','rc-ticket-rail');rail.setAttribute('aria-hidden','true');
+      for(let i=0;i<7;i++)rail.append(node('span',i<days?'is-filled':''));
+      field(days===0?'LAST DAY':`${days} ${days===1?'DAY':'DAYS'} LEFT`,'').append(rail);
+    } else if(reward.status === 'expired' && reward.expiresAt) field('EXPIRED',date(reward.expiresAt).toUpperCase());
+    else if(reward.status === 'used' && reward.usedAt) field('USED',date(reward.usedAt).toUpperCase());
+    else if(reward.status === 'verify') field('CHECK DATE','Ask staff to check the paper stamp date.');
+    copy.append(heading,title,node('p','rc-ticket-detail','One roll, on us. Redeemable at Saujana Film Lab Bali.'),meta,
+      node('p','rc-ticket-terms','C-41 only. No B&W or ECN-2.'));
+    const stub = node('div','rc-ticket-stub');
+    stub.append(node('span','rc-ticket-status',reward.status === 'ready' ? (stale ? 'CHECK LIVE' : 'READY') : reward.status === 'verify' ? 'CHECK DATE' : reward.status.toUpperCase()));
+    if(reward.status==='ready' && !stale) {
+      const bars=node('span','rc-ticket-bars');bars.setAttribute('aria-hidden','true');
+      stub.append(bars,node('span','rc-ticket-show',enlarged?'SHOW TO STAFF':'SHOW COUPON'));
+    }
+    article.append(copy,stub);
+    if(enlarged || reward.status === 'ready') {
+      const button = node('button','rc-ticket-action');
+      button.type = 'button';
+      button.setAttribute('aria-label',enlarged?'Close enlarged coupon':`Show coupon for card ${pad(reward.cardNumber)}, stamp ${stamp}`);
+      if(enlarged) button.autofocus = true;
+      else {
+        button.dataset.reward = rewardKey(reward);
+        button.setAttribute('aria-haspopup','dialog');
+      }
+      article.append(button);
+    }
     return article;
   }
 
   function create(root) {
     root.innerHTML = `
-      <div class="rc-intro"><h1 class="rc-print-title"><span class="rc-visually-hidden">Roll Call</span><span class="rc-title-crop" aria-hidden="true"><img src="${assetBase}roll-call-back.png" alt=""></span></h1><p class="rc-title-sub">LOYALTY CARD</p><p class="rc-member-line"><strong id="rc-page-name"></strong><span id="rc-page-number"></span></p><p class="rc-story" id="rc-story"></p></div>
+      <div class="rc-intro">
+        <p class="rc-title-sub">ROLL CALL / LOYALTY CARD</p>
+        <h1 class="rc-print-title">Welcome back</h1>
+        <p class="rc-member-line"><strong id="rc-page-name"></strong><span id="rc-page-number"></span></p>
+        <dl class="rc-member-stats">
+          <div><dt>ROLLS STAMPED</dt><dd id="rc-total-stamps"></dd></div><div><dt>CARDS DONE</dt><dd id="rc-total-cards"></dd></div><div><dt>REWARDS READY</dt><dd id="rc-total-ready"></dd></div>
+        </dl>
+        <div class="rc-film-progress"><div class="rc-film-heading"><span>THIS CARD</span><strong id="rc-film-count"></strong></div><div class="rc-film-strip" id="rc-film-strip" aria-hidden="true"></div><p id="rc-story"></p></div>
+      </div>
+      <div class="rc-card-area">
       <div class="rc-card-nav"><span id="rc-card-counter"></span><label>VIEW CARD <select id="rc-card-select" aria-label="Choose Roll Call card"></select></label></div>
       <div class="rc-card-stage">
-        <button type="button" class="rc-card-button" id="rc-flip" aria-label="Flip Roll Call card to its stamp side" aria-pressed="false" title="Flip card">
+        <div class="rc-card-mount"><button type="button" class="rc-card-button" id="rc-flip" aria-label="Flip Roll Call card to its stamp side" aria-pressed="false" title="Flip card">
           <span class="rc-card-rotator">
             <span class="rc-card-face rc-front">
               <img class="rc-card-art" src="${assetBase}roll-call-front.png" alt="" aria-hidden="true">
@@ -80,39 +107,144 @@
               <span class="rc-stamp-grid" id="rc-stamps" aria-hidden="true"></span>
             </span>
           </span>
-        </button>
+        </button></div>
       </div>
-      <div class="rc-card-foot"><p id="rc-progress-text"></p><button type="button" id="rc-turn-control" title="Flip card">SHOW STAMPS</button></div>
+      <div class="rc-card-foot">
+        <div class="rc-card-controls">
+          <div class="rc-card-sides" role="group" aria-label="Card side"><button type="button" id="rc-show-cover" aria-pressed="true">COVER</button><button type="button" id="rc-turn-control" aria-pressed="false">STAMPS</button></div>
+          <button type="button" id="rc-replay" hidden><span aria-hidden="true">&#8635;</span> REPLAY</button>
+        </div>
+        <p id="rc-progress-text"></p>
+      </div>
+      </div>
       <div class="rc-below">
-        <section class="rc-rewards" aria-labelledby="rc-rewards-title"><div class="rc-section-heading"><p class="rc-kicker">THE GOOD STUFF</p><h2 id="rc-rewards-title">Your rewards</h2></div><div id="rc-ready-list" class="rc-ticket-list"></div><p class="rc-counter-note">Show this to our staff to redeem your voucher.</p><details id="rc-history" class="rc-disclosure"><summary id="rc-history-label"></summary><div id="rc-history-list" class="rc-ticket-list"></div></details></section>
-        <details class="rc-disclosure rc-rules"><summary>HOW ROLL CALL WORKS</summary><div><p>Every paid roll we develop and scan earns a stamp. C-41, B&amp;W, ECN-2, we don’t play favourites.</p><p>Land on stamp 5 or 10 and a free C-41 develop + scan is yours. Each reward is good for 30 days from the day that stamp lands. The free roll won’t earn another stamp, though.</p><p>Our lab team adds stamps and marks rewards as used. When your card is full, it stays here as a little badge of honour.</p></div></details>
-      </div>`;
+        <section class="rc-rewards" aria-labelledby="rc-rewards-title"><div class="rc-section-heading"><h2 id="rc-rewards-title" tabindex="-1">Your rewards</h2><span id="rc-ready-count" class="rc-ready-count"></span></div><div id="rc-ready-list" class="rc-ticket-list"></div><details id="rc-history" class="rc-disclosure"><summary id="rc-history-label"></summary><div id="rc-history-list" class="rc-ticket-list"></div></details></section>
+      </div>
+      <section class="rc-rules" aria-labelledby="rc-rules-title">
+        <h2 id="rc-rules-title">HOW ROLL CALL WORKS</h2>
+        <ol><li><strong aria-hidden="true">01</strong><p>Every paid roll we develop and scan earns a stamp. C-41, B&amp;W, or ECN-2.</p></li>
+        <li><strong aria-hidden="true">02</strong><p>Land on stamp 5 or 10 and unlock a free C-41 develop + scan.</p></li>
+        <li><strong aria-hidden="true">03</strong><p>Show your coupon to our staff within 30 days of earning it.</p></li></ol>
+        <p class="rc-rules-note">Rewards are for C-41 only. Free rolls don’t earn stamps. Staff add stamps and mark rewards as used, and your completed cards stay here.</p>
+      </section>
+      <div class="rc-signoff"><strong>SUKSMA! FOR<br>KEEPING FILM ALIVE.</strong><img src="${assetBase}../../download-countdown-neggie.webp" width="64" height="64" alt=""></div>
+      <dialog class="rc-coupon-dialog" id="rc-coupon-dialog" aria-label="Roll Call reward coupon">
+        <p id="rc-coupon-warning" class="rc-coupon-warning" role="alert" hidden>Could not refresh this coupon. Ask our staff to check its status in Roll Call Office.</p>
+        <div id="rc-coupon-content"></div>
+      </dialog>`;
     const get = id => root.querySelector(`#${id}`);
     const flip = get('rc-flip');
     const picker = get('rc-card-select');
-    let snapshot = null, chosenCard = 1, previousTotal = null;
+    const coupon = get('rc-coupon-dialog');
+    const couponContent = get('rc-coupon-content');
+    const couponWarning = get('rc-coupon-warning');
+    let snapshot = null, chosenCard = 1, markerTimer;
+    let openReward = null, backdropDown = false, stale = false;
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const hover = matchMedia('(hover: hover) and (pointer: fine)');
 
-    function turn(stamps) {
+    function syncTickets(container, tickets) {
+      if(container.childNodes.length !== tickets.length || tickets.some((item,i) => !item.isEqualNode(container.childNodes[i]))) {
+        container.replaceChildren(...tickets);
+      }
+    }
+
+    function syncCoupon() {
+      const reward = snapshot?.rewards.find(item => rewardKey(item) === openReward);
+      if(!reward) {
+        if(coupon.open) coupon.close();
+        return;
+      }
+      couponWarning.hidden = !stale;
+      const updated = ticket(reward,true,stale);
+      if(!updated.isEqualNode(couponContent.firstChild)) {
+        couponContent.replaceChildren(updated);
+        if(coupon.open) updated.querySelector('button').focus({preventScroll:true});
+      }
+    }
+
+    get('rc-ready-list').addEventListener('click', event => {
+      const key = event.target.closest('button[data-reward]')?.dataset.reward;
+      const reward = snapshot?.rewards.find(item => item.status === 'ready' && rewardKey(item) === key);
+      if(!reward || coupon.open) return;
+      openReward = key;
+      backdropDown = false;
+      syncCoupon();
+      coupon.showModal();
+    });
+    coupon.addEventListener('pointerdown', event => {backdropDown = event.target === coupon;});
+    coupon.addEventListener('click', event => {
+      if((event.target === coupon && backdropDown) || event.target.closest('.rc-ticket-action')) coupon.close();
+      backdropDown = false;
+    });
+    coupon.addEventListener('close', () => {
+      if(coupon.open) return;
+      const trigger = Array.from(root.querySelectorAll('button[data-reward]')).find(button => button.dataset.reward === openReward);
+      if(trigger) trigger.focus({preventScroll:true});
+      else get('rc-rewards-title')?.focus({preventScroll:true});
+      openReward = null;
+      couponContent.replaceChildren();
+    });
+
+    function playInk(inks, delay) {
+      const all = Array.from(root.querySelectorAll('.rc-ink'));
+      all.forEach(ink => ink.classList.remove('is-new'));
+      const marker = root.querySelector('.rc-next-stamp');
+      clearTimeout(markerTimer);
+      marker?.classList.remove('is-queued');
+      if(still.matches || !inks.length) return;
+      // Commit the reset so Replay restarts an animation that is already in progress.
+      void flip.offsetWidth;
+      inks.forEach((ink,index) => {
+        ink.style.setProperty('--ink-delay', `${delay + index * 200}ms`);
+        ink.classList.add('is-new');
+      });
+      if(marker) {
+        marker.classList.add('is-queued');
+        markerTimer = setTimeout(() => marker.classList.remove('is-queued'), delay + (inks.length - 1) * 200 + 480);
+      }
+    }
+
+    function turn(stamps, reveal = true) {
+      const changed = stamps !== flip.classList.contains('is-back');
       flip.classList.toggle('is-back', stamps);
+      if(changed && !still.matches) {
+        flip.style.removeProperty('--tilt-x');flip.style.removeProperty('--tilt-y');
+        const mount = flip.parentElement;
+        mount.getAnimations().forEach(animation => animation.cancel());
+        mount.animate([{transform:'translateY(0)'},{transform:'translateY(-13px) scale(1.022)',offset:.43},{transform:'translateY(0)'}],{duration:620,easing:'cubic-bezier(.25,.65,.25,1)'});
+      }
       flip.setAttribute('aria-pressed', String(stamps));
       const card = snapshot?.cards.find(item => item.number === chosenCard);
       flip.setAttribute('aria-label', card ? `${stamps ? 'Stamp side' : 'Cover'} of Roll Call card ${pad(chosenCard)} for ${snapshot.member.name}, ${card.stamps} of 10 stamps. Flip to ${stamps ? 'cover' : 'stamps'}.` : 'Flip Roll Call card');
       flip.title = stamps ? 'Show cover' : 'Show stamps';
-      get('rc-turn-control').textContent = stamps ? 'SHOW COVER' : 'SHOW STAMPS';
+      get('rc-turn-control').setAttribute('aria-pressed',String(stamps));
+      get('rc-show-cover').setAttribute('aria-pressed',String(!stamps));
+      get('rc-replay').hidden = !stamps || !card?.stamps || still.matches;
+      if(changed && reveal) playInk(stamps ? Array.from(root.querySelectorAll('.rc-ink')) : [], 640);
     }
     flip.addEventListener('click', () => turn(!flip.classList.contains('is-back')));
-    get('rc-turn-control').addEventListener('click', () => turn(!flip.classList.contains('is-back')));
+    get('rc-turn-control').addEventListener('click', () => turn(true));
+    get('rc-show-cover').addEventListener('click', () => turn(false));
+    get('rc-replay').addEventListener('click', () => {
+      const lift = flip.parentElement.getAnimations()[0];
+      playInk(Array.from(root.querySelectorAll('.rc-ink')), lift ? Math.max(50, 640 - (lift.currentTime || 0)) : 50);
+    });
+    const updateMotion = () => {
+      if(!root.contains(flip)){still.removeEventListener('change',updateMotion);return;}
+      if(still.matches){flip.parentElement.getAnimations().forEach(animation => animation.cancel());playInk([],0);}
+      turn(flip.classList.contains('is-back'),false);
+    };
+    still.addEventListener('change',updateMotion);
     flip.addEventListener('pointermove', event => {
-      if(!hover.matches || still.matches || event.pointerType !== 'mouse') return;
+      if(!hover.matches || still.matches || event.pointerType !== 'mouse' || flip.parentElement.getAnimations().length) return;
       const box = flip.getBoundingClientRect();
       flip.style.setProperty('--tilt-x', `${((event.clientY-box.top)/box.height-.5)*-3}deg`);
       flip.style.setProperty('--tilt-y', `${((event.clientX-box.left)/box.width-.5)*3}deg`);
     });
     flip.addEventListener('pointerleave', () => {flip.style.removeProperty('--tilt-x');flip.style.removeProperty('--tilt-y');});
 
-    function renderCard() {
+    function renderCard(previousTotal) {
       const card = snapshot.cards.find(item => item.number === chosenCard) || snapshot.currentCard;
       chosenCard = card.number;
       picker.value = String(chosenCard);
@@ -130,8 +262,18 @@
       get('rc-cover-number').textContent = snapshot.member.number;
       get('rc-cover-issued-number').textContent = snapshot.member.number;
       get('rc-progress-text').textContent = `${card.stamps} / 10 STAMPS  ·  ${snapshot.completedCards} ${snapshot.completedCards === 1 ? 'CARD' : 'CARDS'} COMPLETED`;
+      get('rc-film-count').textContent = `${card.stamps} / 10`;
+      const frames = Array.from({length:10},(_,i) => {
+        const frame=node('span',i<card.stamps?'is-filled':'',String(i+1).padStart(2,'0'));
+        if(i===4 || i===9)frame.append(node('b','','\u2733'));
+        return frame;
+      });
+      get('rc-film-strip').replaceChildren(...frames);
+      const left = (card.stamps<5?5:10)-card.stamps;
+      get('rc-story').textContent = left ? `${left} MORE ${left===1?'ROLL':'ROLLS'} TO YOUR NEXT FREE C-41.` : 'FULL CARD. KEEP SHOOTING.';
 
       const stamps = document.createDocumentFragment();
+      const newInks = [];
       for(let index = 1; index <= 10; index++) {
         const slot = node('span','rc-stamp-slot');
         if(index <= card.stamps) {
@@ -144,7 +286,7 @@
           ink.style.setProperty('--ink-opacity',variant.opacity);
           ink.style.setProperty('--grain-position',variant.grain);
           const globalIndex = (chosenCard-1)*10 + index;
-          if(previousTotal !== null && globalIndex > previousTotal && globalIndex <= snapshot.totalStamps && !still.matches) ink.classList.add('is-new');
+          if(previousTotal != null && globalIndex > previousTotal && globalIndex <= snapshot.totalStamps) newInks.push(ink);
           const image = node('img');image.src = `${assetBase}stamp.png`;image.alt = '';
           ink.append(image);slot.append(ink);
           const reward = snapshot.rewards.find(item => item.cardNumber === chosenCard && item.atStamp === index);
@@ -152,32 +294,54 @@
         }
         stamps.append(slot);
       }
+      if(card.stamps < 10) {
+        const marker = node('span','rc-next-stamp');
+        marker.dataset.slot = card.stamps+1;
+        marker.dataset.column = card.stamps%5+1;
+        marker.dataset.row = card.stamps<5?'1':'2';
+        marker.append(node('span','','next'),node('span','','stamp'));
+        stamps.append(marker);
+      }
       get('rc-stamps').replaceChildren(stamps);
-      turn(flip.classList.contains('is-back'));
+      turn(flip.classList.contains('is-back'),false);
+      return newInks;
     }
 
-    picker.addEventListener('change', () => {chosenCard=Number(picker.value);previousTotal=null;turn(true);renderCard();previousTotal=snapshot.totalStamps;});
+    picker.addEventListener('change', () => {chosenCard=Number(picker.value);turn(false,false);renderCard();});
 
     function update(next, options = {}) {
       const old = snapshot;
       const oldTotal = old?.totalStamps;
+      const savedCard = old?.cards.find(card => card.number === chosenCard);
+      const wasBack = flip.classList.contains('is-back');
       snapshot = next;
+      stale = false;
       if(!old || options.resetCard || chosenCard > next.currentCard.number || next.totalStamps !== old.totalStamps) chosenCard = displayCard(next);
-      if(old && next.totalStamps > old.totalStamps) turn(true);
-      previousTotal = oldTotal ?? null;
-      get('rc-story').textContent = story(next);
+      get('rc-total-stamps').textContent = next.totalStamps;
+      get('rc-total-cards').textContent = next.completedCards;
+      get('rc-total-ready').textContent = next.availableRewards;
       picker.replaceChildren(...next.cards.map(card => {const option=node('option','',`Card ${pad(card.number)}`);option.value=card.number;return option;}));
-      renderCard();
-      previousTotal = next.totalStamps;
+      const nextCard = next.cards.find(card => card.number === chosenCard);
+      const gained = old && next.totalStamps > old.totalStamps;
+      const cardChanged = !old || options.resetCard || gained || JSON.stringify(savedCard)!==JSON.stringify(nextCard)
+        || old.member.name!==next.member.name || old.completedCards!==next.completedCards || JSON.stringify(old.rewards)!==JSON.stringify(next.rewards);
+      if(cardChanged) {
+        const newInks = renderCard(oldTotal);
+        if(gained) {turn(true,false);playInk(newInks,wasBack?50:640);}
+      } else picker.value=String(chosenCard);
       const ready = next.rewards.filter(reward => reward.status === 'ready');
+      get('rc-ready-count').textContent = `${ready.length} READY`;
       const history = next.rewards.filter(reward => reward.status !== 'ready');
-      get('rc-ready-list').replaceChildren(...ready.map(ticket));
-      if(!ready.length) get('rc-ready-list').append(node('p','rc-no-reward','Your next C-41 reward is waiting at stamp 5 or 10.'));
-      get('rc-history-list').replaceChildren(...history.map(ticket));
+      syncTickets(get('rc-ready-list'),ready.length ? ready.map(reward => ticket(reward)) : [node('p','rc-no-reward','Your next C-41 reward is waiting at stamp 5 or 10.')]);
+      syncTickets(get('rc-history-list'),history.map(reward => ticket(reward)));
+      if(coupon.open) syncCoupon();
       get('rc-history').hidden = history.length === 0;
       get('rc-history-label').textContent = `PAST REWARDS (${history.length})`;
     }
-    return {update,turn};
+    return {update,turn,markStale() {
+      stale = true;
+      if(coupon.open) syncCoupon();
+    }};
   }
   window.RollCallExperience = {create};
 }());
