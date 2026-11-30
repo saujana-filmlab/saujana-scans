@@ -72,9 +72,10 @@
       min-height: 100vh;
       overflow-x: hidden;
       cursor: default;
+      isolation: isolate;
     }
 
-    /* grain overlay */
+    /* Delivery background grain */
     body::before {
       content: '';
       position: fixed;
@@ -82,7 +83,7 @@
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
       opacity: var(--grain-opacity);
       pointer-events: none;
-      z-index: 100;
+      z-index: -1;
     }
 
     /* sprocket strip top */
@@ -514,7 +515,7 @@
     .contact-slide { display: none; text-align: left; }
     .contact-slide.active { display: block; }
     .contact-slide > img { display: block; width: 100%; height: auto; }
-    .contact-stage[data-format="portrait"] .contact-slide > img { width: min(100%, 440px); margin: 0 auto; }
+    .contact-stage[data-format="portrait"] { max-width: 462px; margin-inline: auto; }
     .contact-caption { display: flex; justify-content: space-between; gap: 16px; padding: 11px 3px 3px; color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
     .contact-caption strong { color: var(--light); font-weight: 500; }
     .contact-tools { display: grid; gap: 8px; margin: 12px 0 0; }
@@ -526,12 +527,16 @@
     .contact-button { display: flex; align-items: center; justify-content: center; gap: 11px; min-height: 50px; padding: 11px 9px; background: linear-gradient(180deg,#1b1b1b,#131313); border: 1px solid #303030; color: var(--light); font: 500 8px 'Montserrat',sans-serif; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; transition: .22s ease; }
     .contact-button:hover { transform: translateY(-2px); border-color: #7a5a24; color: var(--white); }
     .contact-button img { filter: invert(1); }
-    .contact-nav { position: absolute; top: 42%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; border: 1px solid #505050; background: rgba(12,12,12,.88); color: var(--white); font: 24px 'Cormorant Garamond',serif; cursor: pointer; }
+    .contact-roll-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; }
+    .contact-roll-nav[hidden] { display: none; }
+    .contact-nav { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid #505050; background: rgba(12,12,12,.88); color: var(--white); font: 24px/1 'Cormorant Garamond',serif; cursor: pointer; }
     .contact-nav:hover { background: #d19a2a; border-color: #d19a2a; color: #0a0a0a; }
-    .contact-prev { left: 14px; } .contact-next { right: 14px; }
-    .contact-dots { display: flex; justify-content: center; gap: 7px; margin-top: 12px; }
-    .contact-dot { width: 6px; height: 6px; border: 0; border-radius: 50%; background: #444; padding: 0; cursor: pointer; }
-    .contact-dot.active { background: var(--off-white); }
+    .contact-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+    .contact-nav { flex: 0 0 40px; }
+    .contact-dot { display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent; padding: 0; cursor: pointer; }
+    .contact-dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #777; }
+    .contact-dot[aria-current="true"]::before { background: var(--off-white); }
+    :is(.contact-dot,.contact-nav,.contact-format-button,.contact-button):focus-visible { outline: 2px solid var(--off-white); outline-offset: 2px; }
     @media (max-width: 520px) {
       .ready-card { padding: 40px 24px; }
       .contact-actions { grid-template-columns: 1fr; }
@@ -622,9 +627,11 @@
         </div>
         <div class="contact-stage" id="contact-stage" hidden>
           <div id="contact-slides"></div>
-          <button class="contact-nav contact-prev" id="contact-prev" type="button" aria-label="Previous roll">‹</button>
-          <button class="contact-nav contact-next" id="contact-next" type="button" aria-label="Next roll">›</button>
-          <div class="contact-dots" id="contact-dots"></div>
+          <div class="contact-roll-nav" id="contact-roll-nav" hidden>
+            <button class="contact-nav" id="contact-prev" type="button" aria-label="Previous roll">‹</button>
+            <div class="contact-dots" id="contact-dots"></div>
+            <button class="contact-nav" id="contact-next" type="button" aria-label="Next roll">›</button>
+          </div>
           <div class="contact-tools">
             <div class="contact-format-toggle" role="group" aria-label="Contact sheet format">
               <button class="contact-format-button active" id="contact-format-landscape" type="button" data-format="landscape">Landscape</button>
@@ -1096,7 +1103,11 @@
         const updateContactFormat = format => {
           selectedFormat = format === 'portrait' ? 'portrait' : 'landscape';
           stage.dataset.format = selectedFormat;
-          formatButtons.forEach(button => button.classList.toggle('active',button.dataset.format === selectedFormat));
+          formatButtons.forEach(button => {
+            const selected = button.dataset.format === selectedFormat;
+            button.classList.toggle('active', selected);
+            button.setAttribute('aria-pressed', String(selected));
+          });
           slidesRoot.querySelectorAll('.contact-preview').forEach((preview,index) => {
             preview.src = getSheetUrl(validSheets[index]);
           });
@@ -1125,7 +1136,8 @@
           slidesRoot.appendChild(slide);
 
           const dot = document.createElement('button');
-          dot.className = `contact-dot${index===0?' active':''}`;
+          dot.className = 'contact-dot';
+          dot.setAttribute('aria-current', String(index === current));
           dot.type = 'button';
           dot.setAttribute('aria-label',`Show roll ${index+1}`);
           dot.addEventListener('click',() => show(index));
@@ -1137,11 +1149,11 @@
         function show(index) {
           current = (index + slides.length) % slides.length;
           slides.forEach((slide,n) => slide.classList.toggle('active',n===current));
-          dots.forEach((dot,n) => dot.classList.toggle('active',n===current));
+          dots.forEach((dot,n) => dot.setAttribute('aria-current', String(n === current)));
         }
         previous.addEventListener('click',() => show(current-1));
         next.addEventListener('click',() => show(current+1));
-        previous.hidden = next.hidden = dotsRoot.hidden = validSheets.length < 2;
+        document.getElementById('contact-roll-nav').hidden = validSheets.length < 2;
         formatButtons.forEach(button => {
           button.addEventListener('click',() => updateContactFormat(button.dataset.format || 'landscape'));
         });
