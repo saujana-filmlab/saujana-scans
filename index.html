@@ -878,6 +878,7 @@
     const DISPATCH_API = "https://bali-dispatch-api.saujanalab-bali.workers.dev";
     const LOCAL_DISPATCH_API = "http://127.0.0.1:8799";
     const ORDER_API_TIMEOUT_MS = 7000;
+    const ORDER_API_RETRY_DELAY_MS = 450;
 
     (function() {
       const params       = new URLSearchParams(window.location.search);
@@ -928,11 +929,35 @@
         const controller = new AbortController();
         const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
         try {
-          const response = await fetch(url,{signal:controller.signal});
-          if (!response.ok) throw new Error(`Order API returned ${response.status}`);
+          const response = await fetch(url,{signal:controller.signal,cache:'no-store'});
+          if (!response.ok) {
+            const error = new Error(`Order API returned ${response.status}`);
+            error.status = response.status;
+            throw error;
+          }
           return await response.json();
         } finally {
           window.clearTimeout(timeout);
+        }
+      }
+
+      async function fetchOrderFromSource(url, source) {
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          try {
+            const data = await fetchJsonWithTimeout(url,ORDER_API_TIMEOUT_MS);
+            if (!data || data.error) {
+              console.warn('Delivery order lookup returned no usable record',{source,attempt});
+            }
+            return data;
+          } catch (error) {
+            const status = error.status;
+            const canRetry = !status || status === 408 || status === 429 || status >= 500;
+            const reason = status ? 'http' : error.name === 'AbortError' ? 'timeout'
+              : error.name === 'SyntaxError' ? 'invalid-response' : 'network';
+            console.warn('Delivery order lookup failed',{source,attempt,reason,status});
+            if (!canRetry || attempt === 2) throw error;
+            await new Promise(resolve => window.setTimeout(resolve,ORDER_API_RETRY_DELAY_MS));
+          }
         }
       }
 
@@ -940,8 +965,9 @@
         let firstValidRecord = null;
         const needsContactSheets = sheetMode !== '0';
         for (const url of getOrderApiUrls(orderNumber)) {
+          const isDispatch = url.startsWith(DISPATCH_API) || url.startsWith(LOCAL_DISPATCH_API);
           try {
-            const data = await fetchJsonWithTimeout(url,ORDER_API_TIMEOUT_MS);
+            const data = await fetchOrderFromSource(url,isDispatch ? 'dispatch' : 'legacy');
             if (data && !data.error) {
               if (!firstValidRecord) firstValidRecord = data;
               const hasContactSheets = Array.isArray(data.contactSheets)
@@ -949,8 +975,8 @@
               if (data.delivery || !needsContactSheets || hasContactSheets) return data;
             }
           } catch (error) {
-            console.warn('Could not load order record from this source',error);
-            if(url.startsWith(DISPATCH_API)||url.startsWith(LOCAL_DISPATCH_API))throw error;
+            // A failed Dispatch request cannot confirm that an older Drive link is still current.
+            if (isDispatch) throw error;
           }
         }
         return firstValidRecord;
