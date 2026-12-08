@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="roll-call-link.css?v=20261101-recovery" />
   <link rel="stylesheet" href="roll-call-proof.css?v=20261117" />
   <link rel="stylesheet" href="download-countdown.css" />
+  <link rel="stylesheet" href="christmas-stock.css?v=20261209-christmas-special" />
   <script src="negative-collection.js?v=20261013-no-copy"></script>
   <script>
     (() => {
@@ -34,7 +35,7 @@
         document.documentElement.dataset.deliveryTheme = 'bali';
         const requestedTheme = previewParams.get('negative');
         document.documentElement.dataset.negative =
-          requestedTheme === 'bw' || requestedTheme === 'classic' ? requestedTheme : 'colour';
+          ['bw','classic','christmas'].includes(requestedTheme) ? requestedTheme : 'colour';
         if (
           previewParams.get('preview') === '1' ||
           window.location.hostname === '127.0.0.1' ||
@@ -324,6 +325,8 @@
       background: #222;
     }
 
+    .lab-note-christmas { display: none; }
+
     .message-block {
       background: var(--off-black);
       border: 1px solid #1e1e1e;
@@ -562,6 +565,14 @@
         0 0 0 0 0.360784
         0 0 0 1 0" />
     </filter>
+    <filter id="logo-christmas-tint" color-interpolation-filters="sRGB">
+      <feFlood class="stock-logo-ink" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+    <filter id="stock-character-tint" color-interpolation-filters="sRGB">
+      <feFlood class="stock-character-ink" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
   </svg>
   <nav class="theme-preview-switch" aria-label="Delivery theme preview">
     <span>Negative preview</span>
@@ -741,9 +752,16 @@
       <p class="info-label">A note from us</p>
       <div class="message-block">
         <span id="order-notes-display"></span>
-        Film has this funny way of making ordinary moments feel eternal. We take that seriously around here, even if we don't always look like it. <strong>Hope your scans are everything you were waiting for.</strong>
-        <br><br>
-        Any questions about your order? We're always here.
+        <span class="lab-note-standard">
+          Film has this funny way of making ordinary moments feel eternal. We take that seriously around here, even if we don't always look like it. <strong>Hope your scans are everything you were waiting for.</strong>
+          <br><br>
+          Any questions about your order? We're always here.
+        </span>
+        <div class="lab-note-christmas">
+          <p>Here's to warm gatherings, familiar faces, imperfect photographs, and all the little moments in between. Whatever this season looks like for you, we hope there's something worth remembering in these frames.</p>
+          <p>Any questions about your order? We're always here.</p>
+          <p>Happy holidays from our little film lab to you. 🫶🏽🎄✨</p>
+        </div>
       </div>
     </div>
 
@@ -1218,7 +1236,9 @@
               document.querySelector('.ready-name').textContent=saved.name;
               document.querySelector('.ready-sub').textContent=saved.film;
               document.documentElement.dataset.deliveryTheme='bali';
-              document.documentElement.dataset.negative=saved.theme;
+              if (['colour','bw','classic','christmas'].includes(saved.theme)) {
+                document.documentElement.dataset.negative=saved.theme;
+              }
               if(saved.date)showDeliveryDate(saved.date);
               downloadButton.href=saved.driveLink;
               showNotes(saved.notes);
@@ -1240,6 +1260,6 @@
   </script>
 
 <script src="roll-call-link.js?v=20261117-proof"></script>
-<script src="download-countdown.js"></script>
+<script src="download-countdown.js?v=20261209-christmas-special"></script>
 </body>
 </html>

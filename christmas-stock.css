@@ -1,0 +1,289 @@
+/* Christmas Stock palette. */
+html[data-delivery-theme="bali"][data-negative="christmas"] {
+  --stock-paper: #f4f0e7;
+  --stock-light: #faf8f2;
+  --stock-secondary: #eae4d8;
+  --stock-white-ink: #fff;
+  --stock-green: #244d3c;
+  --stock-green-hover: #193c2e;
+  --stock-red: #c34435;
+  --stock-red-hover: #a4362b;
+  --stock-text: #29342e;
+  --stock-muted: #4a5a50;
+  --stock-rule: #bcc7b9;
+  --stock-motif: #dcdcd2;
+  --stock-character-ink: #244d3c;
+  --stock-character-opacity: .17;
+  --stock-character-size: 420px;
+  --stock-hole: 20px;
+  --stock-pitch: 38px;
+  --bali-ink: var(--stock-paper);
+  --bali-surface: var(--stock-light);
+  --bali-surface-raised: var(--stock-secondary);
+  --bali-line: var(--stock-rule);
+  --bali-accent: var(--stock-green);
+  --bali-accent-soft: var(--stock-green-hover);
+  --bali-paper: var(--stock-text);
+  --bali-copy: var(--stock-text);
+  --bali-muted: var(--stock-muted);
+  color-scheme: light;
+}
+
+@media (max-width: 720px) {
+  html[data-delivery-theme="bali"][data-negative="christmas"] {
+    --stock-hole: 14px;
+    --stock-pitch: 25px;
+    --stock-character-size: 340px;
+  }
+}
+
+[data-negative="christmas"][data-delivery-theme="bali"] body {
+  position: relative;
+  background:
+    radial-gradient(circle, var(--stock-motif) 0 1px, transparent 1.2px) 0 0 / 16px 16px,
+    var(--stock-paper);
+}
+
+[data-negative="christmas"][data-delivery-theme="bali"] body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: url("assets/saujana-christmas-rollo-neggie-tile.webp") 0 0 / var(--stock-character-size) auto repeat;
+  filter: url("#stock-character-tint");
+  opacity: var(--stock-character-opacity);
+}
+
+[data-negative="christmas"] .stock-character-ink {
+  flood-color: var(--stock-character-ink);
+}
+
+[data-negative="christmas"][data-delivery-theme="bali"] body::before {
+  mix-blend-mode: multiply;
+}
+
+[data-negative="christmas"][data-delivery-theme="bali"] .sprocket-strip {
+  background: var(--stock-paper);
+  border-color: var(--bali-line);
+}
+
+[data-negative="christmas"][data-delivery-theme="bali"] .sprocket-strip-top::before,
+[data-negative="christmas"][data-delivery-theme="bali"] .bali-footer-compact {
+  background:
+    radial-gradient(circle, var(--stock-motif) 0 1px, transparent 1.2px) 0 0 / 16px 16px,
+    var(--stock-paper);
+}
+
+[data-negative="christmas"][data-delivery-theme="bali"] .sprocket-strip-top::after,
+[data-negative="christmas"][data-delivery-theme="bali"] .bali-footer-perforation {
+  background: repeating-linear-gradient(90deg,
+    var(--stock-paper) 0 var(--stock-hole),
+    var(--stock-green) var(--stock-hole) var(--stock-pitch));
+  border-color: var(--stock-green);
+}
+
+[data-negative="christmas"][data-delivery-theme="bali"] .logo-wrap img {
+  filter: url("#logo-christmas-tint");
+}
+
+[data-negative="christmas"] .stock-logo-ink { flood-color: var(--stock-red); }
+[data-negative="christmas"][data-delivery-theme="bali"] .ready-headline { color: var(--stock-green); }
+[data-negative="christmas"][data-delivery-theme="bali"] .ready-name { color: var(--stock-red); }
+
+[data-negative="christmas"][data-delivery-theme="bali"] :is(.notice, .action-card),
+html[data-negative="christmas"][data-delivery-theme="bali"] .message-block {
+  background: var(--stock-light);
+}
+
+[data-negative="christmas"][data-delivery-theme="bali"] .lab-note-standard { display: none; }
+[data-negative="christmas"][data-delivery-theme="bali"] .lab-note-christmas { display: block; }
+[data-negative="christmas"][data-delivery-theme="bali"] .lab-note-christmas p + p { margin-top: 1.58em; }
+
+[data-negative="christmas"][data-delivery-theme="bali"] .btn-download {
+  background: var(--stock-red);
+  border-color: var(--stock-red);
+  color: var(--stock-white-ink);
+}
+
+[data-negative="christmas"][data-delivery-theme="bali"] .btn-download::before,
+[data-negative="christmas"][data-delivery-theme="bali"] .btn-download:focus-visible::before {
+  background: var(--stock-red-hover);
+}
+
+[data-negative="christmas"][data-delivery-theme="bali"] .btn-download:is(:hover, :focus-visible) {
+  letter-spacing: .15em;
+  border-color: var(--stock-red-hover);
+}
+
+[data-negative="christmas"] .btn-download:focus-visible::before {
+  transform: scaleX(1);
+}
+
+[data-negative="christmas"] :is(.btn-download .button-image-icon, .action-icon .theme-action-icon) {
+  filter: brightness(0) invert(1);
+}
+
+[data-negative="christmas"][data-delivery-theme="bali"] .btn-download.is-disabled {
+  opacity: 1;
+  background: var(--stock-secondary);
+  border-color: var(--bali-line);
+  color: var(--stock-green);
+}
+
+[data-negative="christmas"] .btn-download.is-disabled::before { content: none; }
+[data-negative="christmas"] .btn-download.is-disabled .button-image-icon { filter: brightness(0); }
+
+[data-negative="christmas"][data-delivery-theme="bali"] .action-icon {
+  background: var(--stock-green);
+  color: var(--stock-white-ink);
+}
+
+[data-negative="christmas"][data-delivery-theme="bali"] .action-card::before {
+  background: var(--stock-secondary);
+}
+
+[data-negative="christmas"][data-delivery-theme="bali"] .action-card:focus-visible::before {
+  transform: scaleY(1);
+}
+
+[data-negative="christmas"][data-delivery-theme="bali"] .action-card:is(:hover, :focus-visible) .action-icon {
+  background: var(--stock-green-hover);
+}
+
+[data-negative="christmas"][data-delivery-theme="bali"] .action-card:is(:hover, :focus-visible) :is(.action-title, .action-sub) {
+  color: var(--stock-text);
+}
+
+[data-negative="christmas"] #delivery-retry:is(:hover, :focus-visible) {
+  background: var(--stock-secondary);
+}
+
+html[data-negative="christmas"] #download-btn:focus-visible,
+[data-negative="christmas"] :is(#delivery-retry, .action-card):focus-visible {
+  outline: 2px solid var(--stock-green);
+  outline-offset: 3px;
+}
+
+[data-negative="christmas"] .action-card:focus-visible {
+  outline-offset: -3px;
+}
+
+[data-negative="christmas"][data-delivery-theme="bali"] #download-reminders {
+  --reminder-accent: var(--stock-white-ink);
+  --bali-paper: var(--stock-white-ink);
+  --bali-copy: var(--stock-white-ink);
+  --bali-line: rgb(255 255 255 / .58);
+  background:
+    url("assets/christmas-stock-chalk-grain.svg?v=2") 0 0 / 192px 192px repeat,
+    radial-gradient(ellipse at 24% 0%, rgb(248 246 235 / .06), transparent 58%),
+    radial-gradient(ellipse at 94% 96%, rgb(12 31 24 / .28), transparent 66%),
+    var(--stock-green);
+  border-color: var(--stock-green-hover);
+  color: var(--stock-white-ink);
+}
+
+[data-negative="christmas"] #download-reminders :is(.negative-collection-label, #download-reminder-fallback strong) {
+  color: inherit;
+}
+
+[data-negative="christmas"] #download-reminders .download-reminders-whatsapp:is(:hover, :focus-visible) {
+  background: var(--stock-white-ink);
+  color: var(--stock-green-hover);
+}
+
+[data-negative="christmas"] #download-reminders .download-reminders-whatsapp:focus-visible {
+  outline-color: var(--stock-white-ink);
+}
+
+[data-negative="christmas"] .download-countdown-frames span { opacity: .65; }
+[data-negative="christmas"] .download-countdown-frames span.remaining { opacity: 1; }
+
+/* The supplied artwork is a single transparent sheet. Frame one character at a time. */
+[data-negative="christmas"] .download-countdown {
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+}
+
+[data-negative="christmas"] .download-countdown-mascot img {
+  display: none;
+}
+
+[data-negative="christmas"] .download-countdown-mascot::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 100%;
+  aspect-ratio: 82 / 88;
+  background: var(--stock-white-ink);
+  mask: url("assets/christmas-stock-reminder-mascots.png") var(--stock-mascot-position, 83.35% 77.4%) / auto 116% no-repeat;
+}
+
+/* dataset.days is days remaining. Four or more remaining means calendar days 1–4. */
+[data-negative="christmas"] .download-countdown:is([data-days="7"], [data-days="6"], [data-days="5"], [data-days="4"]) {
+  --stock-mascot-position: 10.05% 56.1%;
+}
+
+@media (max-width: 560px) {
+  [data-negative="christmas"] .download-countdown {
+    grid-template-columns: clamp(61px, 17.5vw, 70px) minmax(0, 1fr);
+  }
+  [data-negative="christmas"] .download-countdown-mascot::after {
+    /* Give the finest strokes a little more coverage at phone sizes. */
+    filter: drop-shadow(0 0 .35px rgb(255 255 255 / .4));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-negative="christmas"] .download-countdown[data-state="active"] .download-countdown-mascot::after {
+    animation: reminder-bob 3.2s ease-in-out 3;
+  }
+  [data-negative="christmas"] .download-countdown:is([data-state="soon"], [data-state="last"]) .download-countdown-mascot::after {
+    animation: reminder-wag 2.2s ease-in-out 3;
+  }
+}
+
+[data-negative="christmas"] .roll-call-proof {
+  --rc-invite-paper: var(--stock-white-ink);
+  --rc-invite-copy: var(--stock-white-ink);
+  --rc-invite-accent: var(--stock-red-hover);
+  color: var(--rc-invite-paper);
+}
+
+[data-negative="christmas"] .roll-call-proof .roll-call-member-link {
+  background: var(--stock-red);
+  color: var(--rc-invite-paper);
+}
+
+[data-negative="christmas"] .roll-call-proof .roll-call-member-link::before {
+  border-color: var(--stock-red-hover);
+}
+
+[data-negative="christmas"] .roll-call-proof .roll-call-proof-stage {
+  background-color: var(--stock-red-hover);
+  background-image: radial-gradient(#ffffff30 .65px, transparent .95px);
+}
+
+[data-negative="christmas"] .roll-call-proof .roll-call-invite-number {
+  opacity: 1;
+}
+
+[data-negative="christmas"] .roll-call-proof :is(.roll-call-invite-label, .roll-call-invite-title, .roll-call-invite-action, .roll-call-proof-reward-detail),
+[data-negative="christmas"] .roll-call-proof.has-reward .roll-call-invite-reward {
+  color: var(--rc-invite-paper);
+}
+
+[data-negative="christmas"] .roll-call-proof.has-reward .roll-call-proof-reward {
+  background: var(--stock-red-hover);
+  border-color: rgb(255 255 255 / .65);
+}
+
+/* Weather and paper colours stop at the edge of the contact-sheet panel. */
+[data-negative="christmas"] :is(.contact-stage, .contact-loading-state) {
+  --bali-accent: #ff6425;
+  --bali-surface-raised: #201009;
+  --bali-line: rgba(242, 100, 37, .24);
+  --bali-paper: #f3c3a2;
+  --bali-muted: #c49b82;
+  color: var(--bali-paper);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .bali-negative-label::before { content: "CHRISTMAS STOCK"; }

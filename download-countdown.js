@@ -37,15 +37,20 @@
     if (now < start) return;
     const days = Math.max(0, Math.min(7, Math.ceil((cutoff - now) / dayMs)));
     const state = days === 0 ? 'past' : days === 1 ? 'last' : days <= 2 ? 'soon' : 'active';
-    if (!reminder.hidden && reminder.dataset.days === String(days)) return;
+    const christmas = document.documentElement.dataset.negative === 'christmas';
+    if (!reminder.hidden && reminder.dataset.days === String(days) && reminder.dataset.christmas === String(christmas)) return;
+    reminder.dataset.christmas = String(christmas);
     reminder.dataset.state = state;
     reminder.dataset.days = days;
-    if (mascot.getAttribute('src') !== art[state]) mascot.src = art[state];
+    if (!christmas && mascot.getAttribute('src') !== art[state]) mascot.src = art[state];
     title.textContent = state === 'past' ? 'The estimated download window has passed'
       : state === 'last' ? 'Last day to save your scans'
       : days === 7 ? 'Fresh from the lab'
       : days + ' days left to save your scans';
-    copy.textContent = days === 7 ? 'You have 7 days to download your scans. Save a copy somewhere safe.' : message[state];
+    copy.textContent = days === 7 ? 'You have 7 days to download your scans. Save a copy somewhere safe.'
+      : christmas && days === 3 ? 'A little nudge from Neggie: save a copy somewhere safe.'
+      : christmas && state === 'last' ? 'One last nudge from Neggie. Save your scans today.'
+      : message[state];
     deadline.hidden = state === 'past';
     deadline.dateTime = new Date(cutoff - 60000).toISOString();
     deadline.textContent = 'Estimated deadline: ' + displayDate.format(cutoff - 60000) + ', 23:59 WITA';
@@ -55,6 +60,7 @@
     reminder.hidden = false;
   }
   update();
+  new MutationObserver(update).observe(document.documentElement, {attributes:true, attributeFilter:['data-negative']});
   setInterval(update, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) update(); });
 })();
