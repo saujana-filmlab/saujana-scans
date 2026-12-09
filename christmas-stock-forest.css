@@ -1,0 +1,234 @@
+/* Christmas Stock forest palette and motion. Other delivery themes are unchanged. */
+html[data-delivery-theme="bali"][data-negative="christmas"] {
+  --forest-deep: #10271f;
+  --forest-base: #19392c;
+  --forest-rail: #204333;
+  --forest-dot: rgb(169 205 178 / .15);
+  --forest-cream: #f7edda;
+  --forest-festive-red: #ff483d;
+  --forest-gold-accent: #f6e8b1;
+  --forest-trim-rule: color-mix(in srgb, var(--forest-gold-accent) 55%, transparent);
+  --stock-character-ink: #9cbe9f;
+  --stock-character-opacity: .14;
+  --bali-ink: var(--forest-deep);
+  --bali-paper: var(--forest-cream);
+  --bali-copy: #d8e4d2;
+  --bali-muted: #abbeac;
+  --bali-accent: #d2e0c7;
+  --bali-line: rgb(190 218 192 / .25);
+  --bali-grain: .085;
+  color-scheme: dark;
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .header {
+  min-height: 0;
+  padding-bottom: 32px;
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .bali-header-services {
+  position: static;
+  /* The supplied logo has transparent padding below the visible artwork. */
+  margin-top: -8px;
+}
+
+@media (max-width: 720px) {
+  html[data-delivery-theme="bali"][data-negative="christmas"] {
+    --stock-character-opacity: .12;
+  }
+  html[data-delivery-theme="bali"][data-negative="christmas"] .header {
+    display: grid;
+    align-content: start;
+    padding-top: 38px;
+    padding-bottom: 28px;
+  }
+  html[data-delivery-theme="bali"][data-negative="christmas"] .bali-header-meta {
+    position: static;
+    justify-self: end;
+    margin-bottom: 14px;
+    white-space: nowrap;
+  }
+  html[data-delivery-theme="bali"][data-negative="christmas"] .bali-header-services {
+    max-width: none;
+    white-space: nowrap;
+    font-size: clamp(8px, 2.65vw, 9px);
+    letter-spacing: .06em;
+  }
+  html[data-delivery-theme="bali"][data-negative="christmas"] .bali-header-services span {
+    padding-inline: .24em;
+  }
+}
+
+[data-delivery-theme="bali"][data-negative="christmas"] body {
+  background:
+    radial-gradient(circle, var(--forest-dot) 0 .75px, transparent 1.1px) 0 0 / 16px 16px,
+    radial-gradient(ellipse 66rem 39rem at 15% 2rem, rgb(92 136 96 / .25), transparent 90%),
+    radial-gradient(ellipse 45rem 49rem at 100% 55rem, rgb(63 101 76 / .18), transparent 94%),
+    linear-gradient(176deg, var(--forest-base), var(--forest-deep) 79rem);
+}
+
+[data-delivery-theme="bali"][data-negative="christmas"] body::before {
+  mix-blend-mode: screen;
+  background-size: 384px 384px;
+}
+
+[data-delivery-theme="bali"][data-negative="christmas"] .stock-logo-ink {
+  flood-color: var(--forest-gold-accent);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .ready-headline {
+  color: var(--forest-cream);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .ready-name {
+  color: var(--forest-festive-red);
+  text-shadow: 0 1px 2px rgb(9 24 17 / .65);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] :is(.ready-eyebrow, .ready-sub, .bali-header-meta) {
+  color: var(--forest-gold-accent);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .sprocket-strip,
+html[data-delivery-theme="bali"][data-negative="christmas"] .sprocket-strip-top::before,
+html[data-delivery-theme="bali"][data-negative="christmas"] .bali-footer-compact {
+  background:
+    radial-gradient(circle, var(--forest-dot) 0 .75px, transparent 1.1px) 0 0 / 16px 16px,
+    linear-gradient(180deg, #294c39, var(--forest-rail));
+  border-color: var(--bali-line);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .sprocket-strip-top::after,
+html[data-delivery-theme="bali"][data-negative="christmas"] .bali-footer-perforation {
+  background: repeating-linear-gradient(90deg,
+    var(--forest-deep) 0 var(--stock-hole),
+    #315641 var(--stock-hole) var(--stock-pitch));
+  border-color: var(--forest-trim-rule);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .contact-sheets {
+  border-color: var(--forest-trim-rule);
+}
+
+/* Light presentation chrome only; the exported contact-sheet images are untouched. */
+html[data-delivery-theme="bali"][data-negative="christmas"] :is(.contact-stage, .contact-loading-state) {
+  --bali-accent: var(--stock-green);
+  --bali-paper: var(--stock-text);
+  --bali-muted: var(--stock-muted);
+  --bali-line: var(--stock-rule);
+  --bali-surface-raised: #fff;
+  background: var(--stock-light);
+  border-color: var(--bali-line);
+  color: var(--bali-paper);
+  color-scheme: light;
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .contact-loading-state span {
+  color: var(--bali-muted);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .contact-loading-mark {
+  border-color: var(--bali-line);
+  border-top-color: var(--bali-accent);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .contact-stage :is(.contact-format-button, .contact-nav) {
+  background: var(--bali-surface-raised);
+  border-color: var(--bali-line);
+  color: var(--bali-paper);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .contact-stage :is(.contact-format-button.active, .contact-nav:hover) {
+  background: var(--stock-green);
+  border-color: var(--stock-green);
+  color: var(--stock-white-ink);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .contact-stage :is(.contact-button:hover, .contact-format-button:not(.active):hover) {
+  background: #e8eee5;
+  border-color: var(--stock-green);
+  color: var(--stock-green-hover);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .contact-stage .contact-button img {
+  filter: brightness(0);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .contact-stage .contact-dot[aria-current="true"]::before {
+  background: var(--stock-green);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .contact-stage :is(.contact-button, .contact-format-button, .contact-nav, .contact-dot):focus-visible {
+  outline-color: var(--stock-green);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .info-label::after {
+  background: var(--forest-trim-rule);
+}
+
+/* Keep the existing pale note and action cards readable over the darker page. */
+html[data-delivery-theme="bali"][data-negative="christmas"] :is(.message-block, .notice, .action-grid) {
+  --bali-paper: var(--stock-text);
+  --bali-copy: var(--stock-text);
+  --bali-muted: var(--stock-muted);
+  --bali-accent: var(--stock-green);
+  --bali-line: var(--stock-rule);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] :is(#download-btn, #delivery-retry, .roll-call-member-link):focus-visible {
+  outline-color: var(--forest-cream);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] #delivery-retry:is(:hover, :focus-visible) {
+  color: var(--stock-green);
+}
+
+.forest-snow {
+  display: none;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-delivery-theme="bali"][data-negative="christmas"] .forest-snow {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+
+  [data-delivery-theme="bali"][data-negative="christmas"] .forest-snow::before,
+  [data-delivery-theme="bali"][data-negative="christmas"] .forest-snow::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--snow-tile-height)) -14px 0;
+    background: url("assets/christmas-stock-forest-snow.svg") var(--snow-offset) 0 / var(--snow-tile-width) var(--snow-tile-height) repeat;
+    opacity: var(--snow-opacity);
+    animation: forest-flurries var(--snow-speed) linear var(--snow-delay) infinite;
+  }
+
+  .forest-snow::before {
+    --snow-tile-width: 640px;
+    --snow-tile-height: 760px;
+    --snow-offset: 0px;
+    --snow-opacity: .68;
+    --snow-speed: 30s;
+    --snow-delay: -5s;
+    --snow-drift: 12px;
+  }
+
+  .forest-snow::after {
+    --snow-tile-width: 480px;
+    --snow-tile-height: 570px;
+    --snow-offset: 191px;
+    --snow-opacity: .43;
+    --snow-speed: 43s;
+    --snow-delay: -17s;
+    --snow-drift: -9px;
+  }
+}
+
+@keyframes forest-flurries {
+  from { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(var(--snow-drift), calc(var(--snow-tile-height) / 2), 0); }
+  to { transform: translate3d(0, var(--snow-tile-height), 0); }
+}
