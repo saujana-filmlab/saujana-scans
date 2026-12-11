@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="760" viewBox="0 0 640 760" fill="#fff8e9">
+  <g opacity=".88">
+    <circle cx="102" cy="44" r="2.25"/><circle cx="491" cy="160" r="1.8"/>
+    <circle cx="308" cy="222" r="2.1"/><circle cx="89" cy="391" r="1.8"/>
+    <circle cx="301" cy="487" r="2.4"/><circle cx="596" cy="581" r="2"/>
+    <circle cx="179" cy="683" r="1.65"/>
+  </g>
+  <g opacity=".55">
+    <circle cx="361" cy="98" r="1.35"/><circle cx="46" cy="260" r="1.45"/>
+    <circle cx="229" cy="306" r="1.4"/><circle cx="555" cy="349" r="1.6"/>
+    <circle cx="131" cy="458" r="1.25"/><circle cx="468" cy="441" r="1.4"/>
+    <circle cx="230" cy="592" r="1.55"/><circle cx="408" cy="571" r="1.4"/>
+    <circle cx="74" cy="722" r="1.15"/><circle cx="514" cy="704" r="1.25"/>
+  </g>
+</svg>
