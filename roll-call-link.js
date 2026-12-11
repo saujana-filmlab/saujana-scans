@@ -1,15 +1,23 @@
 (function () {
   const get=id=>document.getElementById(id);
-  let revision=0,activeController;
+  let revision=0,activeController,refreshCardHref;
   async function load() {
     const current=++revision;
     activeController?.abort();
+    refreshCardHref=null;
     const link=get('roll-call-link'),wrap=get('roll-call-wrap');
     link.hidden=true;wrap.hidden=true;link.href='#';
     const failure=get('roll-call-load-error');
     if(failure)failure.hidden=true;
     const token=new URLSearchParams(location.hash.slice(1)).get('rollCall');
     if(!/^[A-Za-z0-9_-]{43}$/.test(token||''))return;
+    const setCardHref=target=>{
+      refreshCardHref=()=>{
+        const seasonal=document.documentElement.dataset.negative==='christmas';
+        target.href=`roll-call/${seasonal?'?theme=christmas':''}#token=${encodeURIComponent(token)}`;
+      };
+      refreshCardHref();
+    };
     for(let attempt=0;attempt<3;attempt++){
       if(current!==revision)return;
       const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
@@ -34,20 +42,22 @@
       get('roll-call-member-reward').hidden=false;
       wrap.classList.toggle('has-reward',ready>0);
       link.setAttribute('aria-label',`Open Roll Call member card for ${data.member.name}`);
-      link.href=`roll-call/#token=${encodeURIComponent(token)}`;
+      setCardHref(link);
       link.hidden=false;wrap.hidden=false;
       return;
       }catch{
         if(current!==revision)return;
         if(attempt===2&&failure){
           failure.hidden=false;wrap.hidden=false;
-          get('roll-call-fallback-link').href=`roll-call/#token=${encodeURIComponent(token)}`;
+          setCardHref(get('roll-call-fallback-link'));
         }
       }finally{clearTimeout(timer);if(activeController===controller)activeController=null;}
       if(attempt<2)await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
     }
   }
   get('roll-call-retry')?.addEventListener('click',load);
+  // The saved delivery can supply its theme after the card lookup completes.
+  new MutationObserver(()=>refreshCardHref?.()).observe(document.documentElement,{attributeFilter:['data-negative']});
   const art=get('roll-call-wrap')?.querySelector('.roll-call-proof-stage .roll-call-art');
   if(art&&art.animate&&'IntersectionObserver' in window){
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
