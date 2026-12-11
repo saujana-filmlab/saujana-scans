@@ -207,6 +207,12 @@
           <div class="rc-card-sides" role="group" aria-label="Card side"><button type="button" id="rc-show-cover" aria-pressed="true">COVER</button><button type="button" id="rc-turn-control" aria-pressed="false">STAMPS</button></div>
           <button type="button" id="rc-replay" hidden><span aria-hidden="true">&#8635;</span> REPLAY</button>
         </div>
+        <button type="button" id="rc-story-trigger" class="rc-story-trigger" aria-label="Share this! Open Story preview" title="Share to Story" aria-haspopup="dialog" hidden>
+          <svg class="rc-story-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>
+          </svg>
+          <span class="rc-story-label">share this!</span>
+        </button>
         <p id="rc-progress-text"></p>
       </div>
       </div>
@@ -232,6 +238,16 @@
       <dialog class="rc-coupon-dialog" id="rc-coupon-dialog" aria-label="Roll Call reward coupon">
         <p id="rc-coupon-warning" class="rc-coupon-warning" role="alert" hidden>Could not refresh this coupon. Ask our staff to check its status in Roll Call Office.</p>
         <div id="rc-coupon-content"></div>
+      </dialog>
+      <dialog class="rc-story-dialog" id="rc-story-dialog" aria-labelledby="rc-story-title">
+        <header><h2 id="rc-story-title">Share to Story</h2><button type="button" class="rc-story-close" autofocus>Done</button></header>
+        <div class="rc-story-preview"></div>
+        <p class="rc-story-status" role="status"></p>
+        <div class="rc-story-actions">
+          <button type="button" class="rc-story-retry" hidden>Try again</button>
+          <button type="button" class="rc-story-share" hidden>Share image</button>
+          <a class="rc-story-download" hidden>Save Story image</a>
+        </div>
       </dialog>
       ${gift?`<dialog class="rc-gift-reveal" id="rc-gift-reveal" aria-label="Roll Call Christmas Special" tabindex="-1">
         <div class="rc-gift-title" aria-hidden="true"><span>Happy</span><span>Holidays</span></div>
@@ -262,6 +278,21 @@
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const hover = matchMedia('(hover: hover) and (pointer: fine)');
     const giftSequence = reveal && createGiftSequence(reveal,flip.querySelector('.rc-front'),root.querySelector('.rc-print-title'),replayGift,still);
+    const storyTrigger = get('rc-story-trigger');
+    if (window.RollCallStory) {
+      window.RollCallStory.attach(get('rc-story-dialog'),storyTrigger,() => {
+        const card = snapshot.cards.find(item=>item.number===chosenCard) || snapshot.currentCard;
+        const memberNumber = snapshot.member.number;
+        const firstName = snapshot.member.name.trim().split(/\s+/)[0];
+        return {
+          christmas:document.documentElement.dataset.rollCallTheme === 'christmas',firstName,
+          number:pad(card.number),stamps:card.stamps,totalStamps:snapshot.totalStamps,
+          captionIndex:Array.from(memberNumber).reduce((hash,char)=>(hash*31+char.codePointAt(0))>>>0,card.number),
+          inks:Array.from({length:card.stamps},(_,i)=>stableInk(memberNumber,card.number,i+1))
+        };
+      });
+      storyTrigger.hidden = false;
+    }
 
     function syncTickets(container, tickets) {
       if(container.childNodes.length !== tickets.length || tickets.some((item,i) => !item.isEqualNode(container.childNodes[i]))) {
