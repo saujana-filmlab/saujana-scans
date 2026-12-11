@@ -247,8 +247,7 @@ select:focus-visible,summary:focus-visible,button:focus-visible,a:focus-visible{
 @supports(-webkit-text-stroke:1px #d04f3f){
   .rc-gift-title span+span{color:transparent;-webkit-text-stroke:3px #d04f3f}
 }
-.rc-gift-name-beat{gap:12px;grid-template-columns:minmax(0,1fr);justify-items:center}
-.rc-gift-name-beat>span{font:700 15px/1.2 var(--mono);color:var(--accent)}
+.rc-gift-name-beat{grid-template-columns:minmax(0,1fr);justify-items:center}
 .rc-gift-name-beat strong{
   display:block;width:max-content;max-width:100%;overflow-wrap:anywhere;
   font:900 136px/.95 "Helvetica Neue",Helvetica,Arial,sans-serif

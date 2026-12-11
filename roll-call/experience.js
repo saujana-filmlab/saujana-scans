@@ -251,7 +251,7 @@
       </dialog>
       ${gift?`<dialog class="rc-gift-reveal" id="rc-gift-reveal" aria-label="Roll Call Christmas Special" tabindex="-1">
         <div class="rc-gift-title" aria-hidden="true"><span>Happy</span><span>Holidays</span></div>
-        <div class="rc-gift-name-beat" aria-hidden="true"><span>For</span><strong id="rc-gift-display-name"></strong></div>
+        <div class="rc-gift-name-beat" aria-hidden="true"><strong id="rc-gift-display-name"></strong></div>
         <button type="button" class="rc-gift-skip">Skip to the sleeve</button>
         <div class="rc-gift-sleeve-stage">
           <div class="rc-gift-package">
