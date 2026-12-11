@@ -212,9 +212,11 @@
       </div>
       <div class="rc-below">
         ${gift?`<aside class="rc-gift-note" aria-labelledby="rc-gift-greeting">
-          <h2 id="rc-gift-greeting">A note from Canggu</h2>
+          <h2 id="rc-gift-greeting">A note from your lab</h2>
           <p id="rc-gift-salutation"></p>
-          <p>Thanks for dropping off your rolls with us this year. We&rsquo;ll be here for the next one, too. Every paid roll we develop and scan earns a stamp on your Roll Call card.</p>
+          <p>Happy holidays! Thanks for trusting us with your film this year.</p>
+          <p>As a thank-you, here&rsquo;s a voucher for <strong>one free C-41 develop + scan</strong>.</p>
+          <p>Every paid roll we develop and scan earns a stamp on your Roll Call card. Collect five to earn another voucher.</p>
           <p class="rc-gift-signature">Suksma, the team at Saujana Film Lab Bali</p>
         </aside>`:''}
         <section class="rc-rewards" aria-labelledby="rc-rewards-title"><div class="rc-section-heading"><h2 id="rc-rewards-title" tabindex="-1">Your rewards</h2><span id="rc-ready-count" class="rc-ready-count"></span></div><div id="rc-ready-list" class="rc-ticket-list"></div><details id="rc-history" class="rc-disclosure"><summary id="rc-history-label"></summary><div id="rc-history-list" class="rc-ticket-list"></div></details></section>
