@@ -79,51 +79,97 @@
     return article;
   }
 
-  function createGiftSequence(dialog, front, heading, replay, reduced) {
+  // The theme is set in the head, before the first paint. Leave link errors readable.
+  if (document.documentElement.dataset.rollCallGift === 'true') {
+    const checkLink = () => {
+      const token = new URLSearchParams(location.hash.slice(1)).get('token');
+      document.documentElement.classList.toggle('rc-gift-invalid', !/^[A-Za-z0-9_-]{43}$/.test(token || ''));
+    };
+    checkLink();
+    window.addEventListener('hashchange',checkLink);
+  }
+
+  function createGiftSequence(dialog, mount, heading, replay, reduced) {
+    const root = dialog.closest('.rc-experience');
+    const stage = mount.parentElement;
     const open = dialog.querySelector('#rc-gift-open');
     const name = dialog.querySelector('#rc-gift-display-name');
     const recipient = dialog.querySelector('#rc-gift-recipient');
+    const sleeve = dialog.querySelector('.rc-gift-package');
     const pullout = dialog.querySelector('#rc-gift-pullout');
     let timer, flight, seenKey;
     const phase = next => { dialog.dataset.phase = next; };
-    const clear = () => { clearTimeout(timer); flight?.remove(); flight = null; };
+    const inIntro = () => ['title','name','landing'].includes(dialog.dataset.phase);
 
     function fitName() {
-      name.style.removeProperty('font-size');
-      const fit = name.parentElement.clientWidth - 4;
-      if (fit <= 0) return;
-      const style = getComputedStyle(name);
-      const context = document.createElement('canvas').getContext('2d');
-      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-      const natural = context.measureText(name.textContent.toLocaleUpperCase()).width;
-      if (natural > fit) name.style.fontSize = Math.max(27, Math.floor(parseFloat(style.fontSize) * fit / natural)) + 'px';
+      for (const field of [name,recipient]) {
+        field.style.removeProperty('font-size');
+        const width = field.parentElement.clientWidth - 4;
+        if (width > 0 && field.offsetWidth > width) {
+          const size = parseFloat(getComputedStyle(field).fontSize);
+          field.style.fontSize = size * width / field.offsetWidth + 'px';
+        }
+      }
     }
 
-    function park(animate = false) {
-      const from = animate && !reduced.matches ? name.getBoundingClientRect() : null;
-      clear();
-      if (!from?.width) {
-        phase('sleeve');
-        open.focus({preventScroll:true});
-        return;
-      }
-      const typography = getComputedStyle(name).font;
+    function park() {
+      clearTimeout(timer);
+      flight?.cancel();
+      phase('sleeve');
+      fitName();
+      open.focus({preventScroll:true});
+    }
+
+    function label() {
+      if (!dialog.open) return;
+      if (reduced.matches) return park();
+      const from = name.getBoundingClientRect();
       phase('landing');
       const to = recipient.getBoundingClientRect();
-      const scale = Math.min(to.width / from.width, to.height / from.height);
-      flight = node('span','rc-gift-landing-name',name.textContent);
-      flight.setAttribute('aria-hidden','true');
-      Object.assign(flight.style,{left:from.left+'px',top:from.top+'px',width:from.width+'px',font:typography});
-      dialog.append(flight);
-      flight.animate([
-        {transform:'none',opacity:1},
-        {transform:`translate(${to.left-from.left}px,${to.top-from.top}px) scale(${scale})`,opacity:.1}
-      ],{duration:410,easing:'cubic-bezier(.24,.7,.27,1)',fill:'forwards'});
-      timer = setTimeout(() => park(),410);
+      const x = to.left - from.left + (to.width - from.width) / 2;
+      const y = to.top - from.top + (to.height - from.height) / 2;
+      flight = name.animate([
+        {transform:'none',color:getComputedStyle(name).color},
+        {transform:`translate(${x}px,${y}px) scale(${to.width / from.width})`,color:getComputedStyle(recipient).color}
+      ],{duration:460,easing:'cubic-bezier(.55,.02,.18,1)',fill:'both'});
+      flight.onfinish = park;
     }
 
-    function inIntro() {
-      return ['title','name','landing'].includes(dialog.dataset.phase);
+    // The empty stage retains the exact footprint of the live, interactive card.
+    function placeCard() {
+      const to = stage.getBoundingClientRect();
+      const paper = sleeve.getBoundingClientRect();
+      const scale = paper.width * .86 / to.width;
+      const x = paper.left - to.left + (paper.width - to.width) / 2;
+      const y = paper.top - to.top + (paper.height - to.height) / 2;
+      // Travel with the pocket until the fold clears, then draw up without overshooting.
+      const draw = paper.height * .16;
+      const top = paper.top + (paper.height - to.height * scale) / 2;
+      Object.assign(pullout.style,{left:to.left+'px',top:to.top+'px',width:to.width+'px'});
+      pullout.style.setProperty('--draw',draw+'px');
+      pullout.style.setProperty('--edge',Math.min(draw,Math.max(0,to.top-top))+'px');
+      pullout.style.setProperty('--inside',`translate(${x}px,${y}px) scale(${scale})`);
+    }
+
+    function finish() {
+      if (!dialog.open) return;
+      if (mount.parentElement === pullout) stage.append(mount);
+      pullout.hidden = true;
+      root.classList.add('is-gift-unwrapped');
+      dialog.close();
+      if (!replay) try { localStorage.setItem(seenKey,'1'); } catch {}
+      heading.focus({preventScroll:true});
+    }
+
+    function resize() {
+      if (dialog.dataset.phase === 'unwrapping') placeCard();
+      else if (dialog.dataset.phase === 'landing') park();
+      else fitName();
+    }
+    function motionChange() {
+      if (!reduced.matches) return;
+      if (inIntro()) park();
+      else if (dialog.dataset.phase === 'unwrapping') finish();
     }
     dialog.addEventListener('click', () => { if (inIntro()) park(); });
     dialog.addEventListener('cancel', event => {
@@ -132,38 +178,46 @@
     });
     open.addEventListener('click', () => {
       if (dialog.dataset.phase !== 'sleeve') return;
-      if (reduced.matches) { dialog.close(); return; }
-      const cover = front.cloneNode(true);
-      cover.querySelectorAll('[id]').forEach(item => item.removeAttribute('id'));
-      pullout.replaceChildren(cover);
+      if (reduced.matches) return finish();
+      pullout.append(mount);
       pullout.hidden = false;
       phase('unwrapping');
-      timer = setTimeout(() => dialog.close(),570);
+      placeCard();
+      const travel = pullout.getAnimations()[0];
+      if (travel) travel.onfinish = finish;
+      else finish();
     });
     dialog.addEventListener('close', () => {
-      clear();
-      if (!replay) try { localStorage.setItem(seenKey,'1'); } catch {}
-      heading.closest('.rc-experience').classList.add('is-gift-unwrapped');
-      heading.focus({preventScroll:true});
+      clearTimeout(timer);
+      flight?.cancel();
+      window.removeEventListener('resize',resize);
+      reduced.removeEventListener('change',motionChange);
     });
     return {
       setName(firstName) {
-        name.textContent = firstName || 'You';
-        recipient.textContent = firstName || 'You';
-        if (dialog.dataset.phase === 'name') fitName();
+        name.textContent = recipient.textContent = firstName || 'You';
+        if (dialog.open) fitName();
       },
       show(number) {
         seenKey = `roll-call-christmas-2026-opened:${number}`;
-        try { if (!replay && localStorage.getItem(seenKey) === '1') return; } catch {}
+        try {
+          if (!replay && localStorage.getItem(seenKey) === '1') {
+            root.classList.add('is-gift-seen');
+            return;
+          }
+        } catch {}
         phase(reduced.matches ? 'sleeve' : 'title');
         dialog.showModal();
-        if (reduced.matches) { open.focus({preventScroll:true}); return; }
+        window.scrollTo(0,0);
+        window.addEventListener('resize',resize);
+        reduced.addEventListener('change',motionChange);
+        fitName();
+        if (reduced.matches) return park();
         dialog.focus({preventScroll:true});
         timer = setTimeout(() => {
           phase('name');
-          fitName();
-          timer = setTimeout(() => park(true),1460);
-        },1100);
+          timer = setTimeout(label,1580);
+        },1160);
       }
     };
   }
@@ -172,7 +226,7 @@
     const gift = document.documentElement.dataset.rollCallGift === 'true';
     const replayGift = gift && ['localhost','127.0.0.1','[::1]'].includes(location.hostname)
       && new URLSearchParams(location.search).get('preview') === '1';
-    root.classList.remove('is-gift-unwrapped');
+    root.classList.remove('is-gift-unwrapped','is-gift-seen');
     root.innerHTML = `
       <div class="rc-intro">
         <p class="rc-title-sub">ROLL CALL / LOYALTY CARD</p>
@@ -216,15 +270,15 @@
         <p id="rc-progress-text"></p>
       </div>
       </div>
-      <div class="rc-below">
         ${gift?`<aside class="rc-gift-note" aria-labelledby="rc-gift-greeting">
           <h2 id="rc-gift-greeting">A note from your lab</h2>
           <p id="rc-gift-salutation"></p>
           <p>Happy holidays! Thanks for trusting us with your film this year.</p>
           <p>As a thank-you, here&rsquo;s a voucher for <strong>one free C-41 develop + scan</strong>.</p>
           <p>Every paid roll we develop and scan earns a stamp on your Roll Call card. Collect five to earn another voucher.</p>
-          <p class="rc-gift-signature">Suksma, the team at Saujana Film Lab Bali</p>
+          <p class="rc-gift-signature">Suksma,<br>the team at Saujana Film Lab Bali</p>
         </aside>`:''}
+      <div class="rc-below">
         <section class="rc-rewards" aria-labelledby="rc-rewards-title"><div class="rc-section-heading"><h2 id="rc-rewards-title" tabindex="-1">Your rewards</h2><span id="rc-ready-count" class="rc-ready-count"></span></div><div id="rc-ready-list" class="rc-ticket-list"></div><details id="rc-history" class="rc-disclosure"><summary id="rc-history-label"></summary><div id="rc-history-list" class="rc-ticket-list"></div></details></section>
       </div>
       <section class="rc-rules" aria-labelledby="rc-rules-title">
@@ -255,11 +309,15 @@
         <button type="button" class="rc-gift-skip">Skip to the sleeve</button>
         <div class="rc-gift-sleeve-stage">
           <div class="rc-gift-package">
-            <div class="rc-gift-pullout" id="rc-gift-pullout" aria-hidden="true" hidden></div>
+            <div class="rc-gift-lid" aria-hidden="true"><div class="rc-gift-flap"><span class="rc-gift-seal">&#10035;</span></div></div>
+            <div class="rc-gift-pullout" id="rc-gift-pullout" aria-hidden="true" inert hidden></div>
             <div class="rc-gift-wrap">
               <span class="rc-gift-band">
-                <span class="rc-gift-wordmark" role="img" aria-label="Saujana Film Lab Bali"></span>
-                <span class="rc-gift-address"><span>To</span><strong id="rc-gift-recipient"></strong></span>
+                <span class="rc-gift-imprint">
+                  <span class="rc-gift-wordmark" role="img" aria-label="Saujana Film Lab Bali"></span>
+                  <span class="rc-gift-edition">Christmas<br>Special</span>
+                </span>
+                <span class="rc-gift-address"><strong id="rc-gift-recipient"></strong></span>
               </span>
             </div>
           </div>
@@ -277,7 +335,7 @@
     let openReward = null, backdropDown = false, stale = false;
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const hover = matchMedia('(hover: hover) and (pointer: fine)');
-    const giftSequence = reveal && createGiftSequence(reveal,flip.querySelector('.rc-front'),root.querySelector('.rc-print-title'),replayGift,still);
+    const giftSequence = reveal && createGiftSequence(reveal,flip.parentElement,root.querySelector('.rc-print-title'),replayGift,still);
     const storyTrigger = get('rc-story-trigger');
     if (window.RollCallStory) {
       window.RollCallStory.attach(get('rc-story-dialog'),storyTrigger,() => {
