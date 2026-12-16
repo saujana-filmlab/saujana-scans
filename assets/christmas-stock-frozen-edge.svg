@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 38" width="280" height="38">
+  <defs>
+    <linearGradient id="ice" x2="0" y2="1">
+      <stop stop-color="#f3fbff"/>
+      <stop offset=".12" stop-color="#d3eaf2"/>
+      <stop offset=".45" stop-color="#8fbed3" stop-opacity=".78"/>
+      <stop offset=".94" stop-color="#dffaff" stop-opacity=".95"/>
+    </linearGradient>
+    <g id="drop">
+      <path fill="url(#ice)" d="M-8 0C-5 1 -4.5 3 -4 6L-2.5 14 -2 17 -1 24Q0 28 1 24L2 16 3 13 4.5 5Q5 1 8 0Z"/>
+      <path fill="#fcffff" opacity=".9" d="M-4.2 3 -2 6 -1.1 14 -1 20 -2.6 12Z"/>
+      <path fill="#6392ae" opacity=".65" d="M3.8 3 2.8 12 1 16 0 22 1.1 9Z"/>
+      <path fill="#ebfdff" d="M-4 7 3.5 5.5 0 7.3ZM-2.1 13 2.9 11 0 13.2Z"/>
+    </g>
+  </defs>
+  <use href="#drop" transform="translate(32 4) scale(.58 .46)"/>
+  <use href="#drop" transform="translate(46 5) scale(.85 .8)"/>
+  <use href="#drop" transform="translate(55 5) scale(.52 .34)"/>
+  <use href="#drop" transform="translate(85 4) scale(.55 .27)"/>
+  <use href="#drop" transform="translate(151 5) scale(.7 .55)"/>
+  <use href="#drop" transform="translate(164 6) scale(1 1.18)"/>
+  <use href="#drop" transform="translate(175 6) scale(.64 .7)"/>
+  <use href="#drop" transform="translate(188 5) scale(.45 .36)"/>
+  <use href="#drop" transform="translate(230 4) scale(.55 .48)"/>
+  <path fill="url(#ice)" d="M0 3Q18 0 36 1T72 2Q88 1 99 2T128 2Q158 -2 185 1T226 2Q254 1 280 3Q255 4 240 5T212 5Q199 4 185 7T156 7Q143 6 136 5T109 4Q85 6 77 5T48 7Q28 5 0 3Z"/>
+  <path fill="#f6feff" d="M0 3Q18 0 36 1T72 2Q88 1 99 2T128 2Q158 -2 185 1T226 2Q254 1 280 3Q248 2 225 3T184 3Q155 1 129 3T99 3Q87 2 71 3T36 3Q25 2 0 3Z"/>
+</svg>

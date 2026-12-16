@@ -439,3 +439,58 @@ select:focus-visible,summary:focus-visible,button:focus-visible,a:focus-visible{
   50%{transform:translate3d(var(--snow-drift),calc(var(--snow-height)/2),0)}
   to{transform:translate3d(0,var(--snow-height),0)}
 }
+
+/* Gift links only. Share the delivery page's ice, not the card or Story artwork. */
+[data-roll-call-gift=true]{
+  --rc-rime:url("../assets/christmas-stock-rime.svg");
+  --rc-drift:url("../assets/christmas-stock-drift.svg");
+  --rc-icicles:url("../assets/christmas-stock-frozen-edge.svg")
+}
+
+/* The sleeve is a modal, above the page's ordinary snowfall. */
+@media(prefers-reduced-motion:no-preference){
+  [data-roll-call-gift=true] .rc-gift-reveal[open]:not([data-phase=unwrapping])::after{
+    content:"";position:absolute;inset:-570px -14px 0;pointer-events:none;
+    background:url("assets/christmas-stock-forest-snow.svg") 50% 0/480px 570px repeat;
+    --snow-height:570px;--snow-drift:10px;opacity:.52;
+    animation:rc-flurries 32s linear -12s infinite
+  }
+  [data-roll-call-gift=true] .rc-gift-sleeve-stage{z-index:1}
+}
+
+[data-roll-call-gift=true] .rc-gift-flap::before{
+  background:var(--rc-rime) top right/46% auto no-repeat,
+    linear-gradient(178deg,#19382b,#43664b 4%,#305540 85%,#213c2f)
+}
+[data-roll-call-gift=true] .rc-gift-lid::before,
+[data-roll-call-gift=true] .rc-gift-lid::after,
+[data-roll-call-gift=true] .rc-gift-note::after{
+  content:"";position:absolute;pointer-events:none
+}
+[data-roll-call-gift=true] .rc-gift-lid::before{
+  inset:auto 0 calc(100% - 1px);height:14px;background:var(--rc-drift) center/100% 100% no-repeat
+}
+[data-roll-call-gift=true] .rc-gift-lid::after{
+  inset:auto auto 0 0;width:39%;aspect-ratio:160/88;transform:rotate(180deg);
+  background:var(--rc-rime) center/contain no-repeat
+}
+
+/* Keep the card controls below the icicles, even on narrow screens. */
+[data-roll-call-gift=true] .rc-site-header::after{
+  background:var(--rc-rime) right top/100px auto no-repeat,
+    linear-gradient(180deg,#d0edfc59,transparent 21%,transparent 58%,#b7dfef52),
+    repeating-linear-gradient(90deg,var(--night) 0 var(--hole),#315641 var(--hole) var(--pitch))
+}
+[data-roll-call-gift=true] .rc-site-header :is(a,span)::after{
+  content:"";position:absolute;z-index:1;top:calc(100% - 2px);left:var(--strip-inset);
+  width:min(40%,184px);height:min(4.8vw,18px);pointer-events:none;
+  background:var(--rc-icicles) top/100% 100% no-repeat
+}
+[data-roll-call-gift=true] .rc-site-header span::after{
+  left:auto;right:8%;width:min(30%,144px);height:min(3.5vw,14px);transform:scaleX(-1)
+}
+[data-roll-call-gift=true] .rc-gift-note::after{
+  inset:-13px 0 0;
+  background:var(--rc-drift) center top/100% 14px no-repeat,
+    var(--rc-rime) right top 13px/28% auto no-repeat
+}

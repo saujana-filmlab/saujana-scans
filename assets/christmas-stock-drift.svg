@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="14" viewBox="0 0 960 14" preserveAspectRatio="none">
+  <!-- A continuous contour keeps the thin crest smooth even at phone sizes. -->
+  <defs>
+    <linearGradient id="ice" gradientUnits="userSpaceOnUse" x2="0" y1="9" y2="14">
+      <stop stop-color="#f8fcff"/>
+      <stop offset=".55" stop-color="#e4eef6"/>
+      <stop offset="1" stop-color="#becfdc"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#ice)" d="M0 14
+    C12 10.8 26 11.5 41 10.4 S61 8.6 79 9.6
+    S104 9.3 119 10.2 S152 12.4 172 11.8
+    S193 10.6 214 11 S248 12.1 271 10.6
+    S300 10.4 315 9.5 S337 7.8 356 8.6
+    S378 10.8 399 10.6 S436 12.3 456 11.4
+    S480 9.4 501 10.2 S530 11.6 548 11
+    S575 9.7 603 10.8 S645 12.2 669 11.1
+    S695 8.9 717 9.2 S737 8 753 8.4
+    S780 10.4 797 10.3 S829 12.3 849 11.5
+    S870 9.9 894 10.6 S944 10 960 14 Z"/>
+</svg>

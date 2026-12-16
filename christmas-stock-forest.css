@@ -99,10 +99,46 @@ html[data-delivery-theme="bali"][data-negative="christmas"] .bali-footer-compact
 
 html[data-delivery-theme="bali"][data-negative="christmas"] .sprocket-strip-top::after,
 html[data-delivery-theme="bali"][data-negative="christmas"] .bali-footer-perforation {
-  background: repeating-linear-gradient(90deg,
-    var(--forest-deep) 0 var(--stock-hole),
-    #315641 var(--stock-hole) var(--stock-pitch));
+  background:
+    url("assets/christmas-stock-rime.svg") right top / 110px auto no-repeat,
+    linear-gradient(180deg, #d0edfc59, transparent 21%, transparent 58%, #b7dfef52),
+    repeating-linear-gradient(90deg,
+      var(--forest-deep) 0 var(--stock-hole),
+      #315641 var(--stock-hole) var(--stock-pitch));
   border-color: var(--forest-trim-rule);
+}
+
+/* Icicles grow from the film rail, clear of the date above and roll number below. */
+html[data-delivery-theme="bali"][data-negative="christmas"] .sprocket-strip-top {
+  overflow: visible;
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .bali-film-meta::before,
+html[data-delivery-theme="bali"][data-negative="christmas"] .bali-film-meta::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + var(--stock-hole) - 3px);
+  width: min(43%, 296px);
+  aspect-ratio: 280 / 38;
+  background: url("assets/christmas-stock-frozen-edge.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .bali-film-meta::before {
+  left: 2%;
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .bali-film-meta::after {
+  right: 8%;
+  width: min(31%, 198px);
+  transform: scaleX(-1);
+}
+
+@media (max-width: 720px) {
+  html[data-delivery-theme="bali"][data-negative="christmas"] .bali-film-meta::before,
+  html[data-delivery-theme="bali"][data-negative="christmas"] .bali-film-meta::after {
+    top: calc(100% + 14px);
+  }
 }
 
 html[data-delivery-theme="bali"][data-negative="christmas"] .contact-sheets {
@@ -180,6 +216,82 @@ html[data-delivery-theme="bali"][data-negative="christmas"] :is(#download-btn, #
 
 html[data-delivery-theme="bali"][data-negative="christmas"] #delivery-retry:is(:hover, :focus-visible) {
   color: var(--stock-green);
+}
+
+/* Settled powder stays on the frame, never over the scan or its controls. */
+html[data-delivery-theme="bali"][data-negative="christmas"] :where(.contact-stage, .download-wrap, #download-reminders, .roll-call-proof:has(.roll-call-member-link:not([hidden]))) {
+  position: relative;
+  --drift-height: clamp(9px, 1.15vw, 13px);
+  --ice-corner: clamp(100px, 19vw, 220px);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] :where(.contact-stage, .download-wrap, #download-reminders, .roll-call-proof:has(.roll-call-member-link:not([hidden])))::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  inset: auto 0 calc(100% - 1px);
+  height: var(--drift-height);
+  background: url("assets/christmas-stock-drift.svg") center bottom / 100% 100% no-repeat;
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] #download-reminders::before {
+  transform: scaleX(-1);
+  bottom: 100%;
+  height: calc(var(--drift-height) * 1.25);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .roll-call-proof::before {
+  left: 28%;
+  height: calc(var(--drift-height) * .8);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] :where(.download-wrap, #download-reminders, .roll-call-proof:has(.roll-call-member-link:not([hidden])))::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    url("assets/christmas-stock-rime.svg") right top / var(--ice-corner) auto no-repeat,
+    linear-gradient(180deg, #d8f1ff50, transparent 7px),
+    linear-gradient(0deg, #d8f1ff30, transparent 5px);
+  box-shadow: inset 0 1px 0 rgb(226 245 255 / .65), inset 0 0 12px rgb(204 232 249 / .2);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .download-wrap {
+  --ice-corner: clamp(84px, 17vw, 155px);
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] #download-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: rotate(180deg);
+  background: url("assets/christmas-stock-rime.svg") right top / calc(var(--ice-corner) * .65) auto no-repeat;
+}
+
+html[data-delivery-theme="bali"][data-negative="christmas"] .roll-call-proof::after {
+  border-radius: 8px;
+  transform: rotate(180deg);
+}
+
+/* Keep the film countdown and the mobile membership link clear. */
+html[data-delivery-theme="bali"][data-negative="christmas"] #download-reminders::after {
+  transform: scaleY(-1);
+}
+
+/* Without the pickup button there is less empty space below the copy. */
+html[data-delivery-theme="bali"][data-negative="christmas"] #download-reminders:has(#negative-collection-whatsapp[hidden], #negative-collection-message[hidden]) {
+  --ice-corner: 58px;
+}
+
+@media (max-width: 720px) {
+  html[data-delivery-theme="bali"][data-negative="christmas"] .roll-call-proof::after {
+    transform: scaleY(-1);
+  }
 }
 
 .forest-snow {
