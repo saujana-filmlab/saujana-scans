@@ -33,13 +33,17 @@
     };
   }
 
-  const rewardKey = reward => `${reward.cardNumber}:${reward.atStamp}`;
+  const rewardKey = reward => reward.christmasGift ? 'christmas-2026' : reward.paperCardNumber
+    ? `paper:${reward.paperCardNumber}:${reward.paperAtStamp}` : `${reward.cardNumber}:${reward.atStamp}`;
   function ticket(reward, enlarged = false, stale = false) {
     const article = node('article', `rc-ticket is-${reward.status}`);
+    if(reward.christmasGift) article.classList.add('rc-present');
     const copy = node('div', 'rc-ticket-copy');
-    const stamp = String(reward.atStamp).padStart(2,'0');
+    const stamp = String(reward.paperAtStamp??reward.atStamp).padStart(2,'0');
+    const card = `${reward.paperCardNumber?'paper card':'card'} ${pad(reward.paperCardNumber??reward.cardNumber)}`;
     const heading = node('div','rc-ticket-heading');
-    heading.append(node('span','rc-ticket-tag','\u2702 COUPON'),node('span','rc-ticket-source',`CARD ${pad(reward.cardNumber)} / STAMP ${stamp}`));
+    if(reward.christmasGift) heading.append(node('span','rc-ticket-tag','\u2733 CHRISTMAS GIFT'),node('span','rc-ticket-source','2026'));
+    else heading.append(node('span','rc-ticket-tag','\u2702 COUPON'),node('span','rc-ticket-source',`${card.toUpperCase()} / STAMP ${stamp}`));
     const title = node('h3','','FREE C-41');
     title.append(node('span','','DEVELOP + SCAN'));
     const meta = node('dl','rc-ticket-meta');
@@ -54,21 +58,25 @@
       for(let i=0;i<7;i++)rail.append(node('span',i<days?'is-filled':''));
       field(days===0?'LAST DAY':`${days} ${days===1?'DAY':'DAYS'} LEFT`,'').append(rail);
     } else if(reward.status === 'expired' && reward.expiresAt) field('EXPIRED',date(reward.expiresAt).toUpperCase());
-    else if(reward.status === 'used' && reward.usedAt) field('USED',date(reward.usedAt).toUpperCase());
+    else if(reward.status === 'used' && reward.usedAt) field('REDEEMED',date(reward.usedAt).toUpperCase());
     else if(reward.status === 'verify') field('CHECK DATE','Ask staff to check the paper stamp date.');
-    copy.append(heading,title,node('p','rc-ticket-detail','One roll, on us. Redeemable at Saujana Film Lab Bali.'),meta,
+    const detail = reward.status === 'ready'
+      ? enlarged ? 'Show this voucher at the lab. Staff will redeem it for one free roll.' : 'One roll, on us. Show this voucher at Saujana Film Lab Bali.'
+      : reward.status === 'used' ? 'This voucher has already been redeemed.'
+        : reward.status === 'expired' ? 'This voucher is no longer valid.' : 'Staff need to check the stamp date before redemption.';
+    copy.append(heading,title,node('p','rc-ticket-detail',detail),meta,
       node('p','rc-ticket-terms','C-41 only. No B&W or ECN-2.'));
     const stub = node('div','rc-ticket-stub');
-    stub.append(node('span','rc-ticket-status',reward.status === 'ready' ? (stale ? 'CHECK LIVE' : 'READY') : reward.status === 'verify' ? 'CHECK DATE' : reward.status.toUpperCase()));
+    stub.append(node('span','rc-ticket-status',reward.status === 'ready' ? (stale ? 'CHECK LIVE' : 'READY') : reward.status === 'used' ? 'REDEEMED' : reward.status === 'verify' ? 'CHECK DATE' : reward.status.toUpperCase()));
     if(reward.status==='ready' && !stale) {
       const bars=node('span','rc-ticket-bars');bars.setAttribute('aria-hidden','true');
-      stub.append(bars,node('span','rc-ticket-show',enlarged?'SHOW TO STAFF':'SHOW COUPON'));
+      stub.append(bars,node('span','rc-ticket-show',enlarged?'SHOW TO STAFF':'SHOW VOUCHER'));
     }
     article.append(copy,stub);
     if(enlarged || reward.status === 'ready') {
       const button = node('button','rc-ticket-action');
       button.type = 'button';
-      button.setAttribute('aria-label',enlarged?'Close enlarged coupon':`Show coupon for card ${pad(reward.cardNumber)}, stamp ${stamp}`);
+      button.setAttribute('aria-label',enlarged?'Close enlarged voucher':reward.christmasGift?'Show Christmas gift voucher':`Show voucher for ${card}, stamp ${stamp}`);
       if(enlarged) button.autofocus = true;
       else {
         button.dataset.reward = rewardKey(reward);
@@ -274,8 +282,8 @@
           <h2 id="rc-gift-greeting">A note from your lab</h2>
           <p id="rc-gift-salutation"></p>
           <p>Happy holidays! Thanks for trusting us with your film this year.</p>
-          <p>As a thank-you, here&rsquo;s a voucher for <strong>one free C-41 develop + scan</strong>.</p>
-          <p>Every paid roll we develop and scan earns a stamp on your Roll Call card. Collect five to earn another voucher.</p>
+          <p id="rc-present-note" hidden>As a thank-you, here&rsquo;s a voucher for <strong>one free C-41 develop + scan</strong>.</p>
+          <p>Every paid roll we develop and scan earns a stamp on your Roll Call card. Collect five to earn a voucher.</p>
           <p class="rc-gift-signature">Suksma,<br>the team at Saujana Film Lab Bali</p>
         </aside>`:''}
       <div class="rc-below">
@@ -285,8 +293,8 @@
         <h2 id="rc-rules-title">HOW ROLL CALL WORKS</h2>
         <ol><li><strong aria-hidden="true">01</strong><p>Every paid roll we develop and scan earns a stamp. C-41, B&amp;W, or ECN-2.</p></li>
         <li><strong aria-hidden="true">02</strong><p>Land on stamp 5 or 10 and unlock a free C-41 develop + scan.</p></li>
-        <li><strong aria-hidden="true">03</strong><p>Show your coupon to our staff within 30 days of earning it.</p></li></ol>
-        <p class="rc-rules-note">Rewards are for C-41 only. Free rolls don’t earn stamps. Staff add stamps and mark rewards as used, and your completed cards stay here.</p>
+        <li><strong aria-hidden="true">03</strong><p>Open a ready voucher and show it to staff within 30 days. Staff redeem it at the lab.</p></li></ol>
+        <p class="rc-rules-note">Rewards are for C-41 only. Free rolls don’t earn stamps. Redeemed vouchers move to your history.</p>
       </section>
       <div class="rc-signoff"><strong>SUKSMA! FOR<br>KEEPING FILM ALIVE.</strong><img src="${assetBase}../../download-countdown-neggie.webp" width="64" height="64" alt=""></div>
       <dialog class="rc-coupon-dialog" id="rc-coupon-dialog" aria-label="Roll Call reward coupon">
@@ -464,6 +472,7 @@
         const firstName = snapshot.member.name.trim().split(/\s+/)[0];
         giftSequence.setName(firstName);
         get('rc-gift-salutation').textContent = firstName ? `Dear ${firstName},` : 'Dear film friend,';
+        get('rc-present-note').hidden = !snapshot.rewards.some(item=>item.christmasGift && item.status==='ready');
       }
       get('rc-cover-card').textContent = pad(chosenCard);
       const issued = cardDate(card.issuedAt);
@@ -503,7 +512,7 @@
           if(previousTotal != null && globalIndex > previousTotal && globalIndex <= snapshot.totalStamps) newInks.push(ink);
           const image = node('img');image.src = `${assetBase}stamp.png`;image.alt = '';
           ink.append(image);slot.append(ink);
-          const reward = snapshot.rewards.find(item => item.cardNumber === chosenCard && item.atStamp === index);
+          const reward = snapshot.rewards.find(item => !item.paperCardNumber && item.cardNumber === chosenCard && item.atStamp === index);
           if(reward && ['used','expired'].includes(reward.status)) slot.append(node('span',`rc-ink-status is-${reward.status}`,reward.status.toUpperCase()));
         }
         stamps.append(slot);
@@ -550,7 +559,7 @@
       syncTickets(get('rc-history-list'),history.map(reward => ticket(reward)));
       if(coupon.open) syncCoupon();
       get('rc-history').hidden = history.length === 0;
-      get('rc-history-label').textContent = `PAST REWARDS (${history.length})`;
+      get('rc-history-label').textContent = `VOUCHER HISTORY (${history.length})`;
       if (!old && giftSequence) requestAnimationFrame(() => {
         if (reveal.isConnected && !root.hidden) giftSequence.show(next.member.number);
       });

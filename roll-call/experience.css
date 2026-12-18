@@ -106,6 +106,43 @@ main{min-height:calc(100vh - 120px)}
 .rc-section-heading h2{font:900 23px/1.15 var(--display);text-transform:uppercase}
 .rc-ready-count{flex:none;color:var(--accent);font:700 11px var(--mono)}
 .rc-ticket-list{display:grid;gap:9px}
+#rc-present-note[hidden]{display:none}
+article.rc-ticket.rc-present{
+  --tear:calc(100% - var(--stub));
+  background:transparent;border:0;isolation:isolate;overflow:visible;box-shadow:none;
+  filter:drop-shadow(0 2px 1px #17090170) drop-shadow(1px 8px 8px #0a090638)
+}
+.rc-ticket.rc-present::before,.rc-ticket.rc-present::after{
+  inset:0;width:auto;height:auto;border-radius:inherit;
+  mask:radial-gradient(circle at var(--tear) 0,transparent 5px,#000 6px),
+       radial-gradient(circle at var(--tear) 100%,transparent 5px,#000 6px);
+  mask-composite:intersect
+}
+.rc-ticket.rc-present::before{
+  z-index:-1;
+  background:
+    linear-gradient(90deg,transparent calc(var(--tear) - 12px),#40100440 calc(var(--tear) - 1px),#fff9df66 var(--tear),transparent calc(var(--tear) + 9px)),
+    linear-gradient(109deg,#ffffff0d 6%,transparent 37%,#400e0312 66%,#fff7c51c 88%,transparent),
+    linear-gradient(90deg,#a52e23 var(--tear),#faebce var(--tear));
+  box-shadow:inset 0 1px #fff4cd80,inset 0 -2px #6025104d
+}
+.rc-ticket.rc-present::after{background:var(--film-grain) 0 0/230px;opacity:.32;mix-blend-mode:overlay}
+.rc-ticket.rc-present .rc-ticket-copy{
+  --coupon-label:#ffe1af;--coupon-ink:#fff5df;color:#fff5df;position:relative;isolation:isolate
+}
+.rc-ticket.rc-present .rc-ticket-copy::before{
+  content:"";position:absolute;inset:0;z-index:-1;background:#ffdfa6;opacity:.13;
+  mask:url("assets/saujana-christmas-rollo-neggie-tile.webp") right center/300px repeat;
+  pointer-events:none
+}
+.rc-ticket.rc-present .rc-ticket-tag,.rc-ticket.rc-present .rc-ticket-detail{color:#ffedce}
+.rc-ticket.rc-present .rc-ticket-stub{
+  color:#98251b;border:0;
+  background:radial-gradient(ellipse 1px 1.6px at 1px 50%,#502313 60%,transparent 100%) left center/3px 6px repeat-y
+}
+.rc-ticket.rc-present .rc-ticket-status{border-color:currentColor}
+.rc-ticket.rc-present .rc-ticket-rail>span{background:#c96551}
+.rc-ticket.rc-present .rc-ticket-rail>span.is-filled{background:#ffdb8d}
 .rc-ticket{--stub:104px;position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--stub);min-height:132px;color:#381b11;background:#f6ead9;border-radius:5px;box-shadow:0 4px 14px #0003;overflow:hidden}
 .rc-ticket::before,.rc-ticket::after{content:"";position:absolute;z-index:1;right:calc(var(--stub) - 6px);width:12px;height:12px;border-radius:50%;background:var(--night);pointer-events:none}
 .rc-ticket::before{top:-6px}
@@ -176,6 +213,9 @@ select:focus-visible,summary:focus-visible,button:focus-visible,a:focus-visible{
 @media(max-width:480px){.rc-site-header,.rc-site-footer{font-size:9px}.rc-site-header span:last-child,.rc-site-footer span:last-child{max-width:113px;text-align:right}.rc-cover-card{font-size:9px}.rc-cover-date span{font-size:7px}.rc-cover-member strong{font-size:15px}.rc-cover-member strong.is-long{font-size:11px}.rc-cover-member strong.is-very-long{font-size:9px}.rc-cover-member span{font-size:9px}.rc-ink-status{font-size:8px;padding:2px 3px}.rc-ticket{--stub:72px}.rc-ticket h3{font-size:20px}.rc-ticket-status{font-size:10px}}
 @media(max-width:350px){.rc-cover-card{font-size:8px}.rc-cover-date span{font-size:6px}.rc-cover-member strong{font-size:13px}.rc-cover-member strong.is-long{font-size:10px}.rc-cover-member strong.is-very-long{font-size:8px}.rc-cover-member span{font-size:8px}.rc-ticket{--stub:64px}.rc-ticket-copy{padding:7px 8px 7px 10px}.rc-ticket h3{font-size:18px;margin:4px 0}.rc-ticket-meta{margin-top:5px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rc-card-button,.rc-card-rotator{transition:none}.rc-ink.is-new,.rc-card-button.is-back .rc-next-stamp:not(.is-queued){animation:none}.rc-next-stamp.is-queued{visibility:visible}}
+.rc-ticket.is-used .rc-ticket-status{transform:rotate(-4deg);border-color:currentColor}
+@media(max-width:480px){.rc-ticket.is-used .rc-ticket-status{font-size:9px;padding-inline:3px}}
+
 :root[data-roll-call-theme=christmas]{
   color-scheme:dark;background:#10271f;
   --night:#10271f;--line:rgb(190 218 192 / .25);--cream:#f7edda;--accent:#f6e8b1;--name-ink:#ff483d;
